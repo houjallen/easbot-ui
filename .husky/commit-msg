@@ -5,7 +5,7 @@ commit_message_file=$1
 
 # 基本格式验证：<type>(<scope>): <description>
 # scope 可以是任意模块名，如: button, dialog, toast, storybook 等
-if ! grep -qE '^(feat|fix|docs|test|chore|refactor|perf|ci)\(([a-z][a-z0-9-]*)(,[a-z][a-z0-9-]*)*\): ' "$commit_message_file"; then
+if ! grep -qE '^(feat|fix|docs|test|chore|refactor|perf|ci|build)\(([a-z][a-z0-9-]*)(,[a-z][a-z0-9-]*)*\): ' "$commit_message_file"; then
   echo "错误: 提交消息不符合规范"
   echo "格式: <type>(<scope>): <description>"
   echo ""
@@ -18,6 +18,7 @@ if ! grep -qE '^(feat|fix|docs|test|chore|refactor|perf|ci)\(([a-z][a-z0-9-]*)(,
   echo "  refactor - 代码重构"
   echo "  perf     - 性能优化"
   echo "  ci       - CI/CD 相关"
+  echo "  build    - 构建配置 (tsup / tailwind / vite)"
   echo ""
   echo "scope 示例 (根据修改的组件选择):"
   echo "  button        - Button 组件"

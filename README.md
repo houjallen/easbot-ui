@@ -541,7 +541,7 @@ pnpm vitest run src/ui/button
 ## Git 工作流
 
 - **commit message**：`<type>(<scope>): <description>`，summary ≤ 72 字符
-- **type**：`feat | fix | docs | test | chore | refactor | perf | ci`
+- **type**：`feat | fix | docs | test | chore | refactor | perf | ci | build`
 - **scope**：组件名（`button` / `dialog` / `toast` …）或 `build` / `test` / `ci` / `deps` / `docs`
 - **自动化**：husky `pre-commit` 跑 lint-staged（biome check + format）；`commit-msg` 校验消息格式
 - **版本**：通过 `pnpm version:patch|minor|major` 统一 bump，打 tag `easbot-ui@<version>`

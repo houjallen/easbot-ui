@@ -570,7 +570,7 @@ Aimed at developers **using** the library, as opposed to `spec/` (aimed at devel
 ## Git Workflow
 
 - **commit message**: `<type>(<scope>): <description>`, summary ≤ 72 characters
-- **type**: `feat | fix | docs | test | chore | refactor | perf | ci`
+- **type**: `feat | fix | docs | test | chore | refactor | perf | ci | build`
 - **scope**: component name (`button` / `dialog` / `toast` …) or `build` / `test` / `ci` / `deps` / `docs`
 - **Automation**: husky `pre-commit` runs lint-staged (biome check + format); `commit-msg` validates the message
 - **Versioning**: `pnpm version:patch|minor|major` bumps the version and tags `easbot-ui@<version>`

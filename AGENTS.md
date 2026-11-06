@@ -238,7 +238,7 @@ src/ui/<component>/
 ### 提交规范
 
 1. **commit message**：`<type>(<scope>): <description>`，summary ≤ 72 字符
-   - type：`feat | fix | docs | test | chore | refactor | perf | ci`
+   - type：`feat | fix | docs | test | chore | refactor | perf | ci | build`
    - scope：组件名（`button` / `dialog` / `toast` …）或 `build` / `test` / `ci` / `deps` / `docs`
    - description 用中文，说明**做了什么**（不写「更新代码」这类空话）
    - body 可选：解释**为什么**这么改、影响面、迁移指引
