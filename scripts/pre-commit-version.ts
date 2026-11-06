@@ -19,6 +19,7 @@ import { execFileSync } from 'node:child_process';
 import { existsSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { collectWorkspacePackages, readPackageJson } from './lib/package-discovery';
+import { runTsxScript } from './lib/run-script';
 
 /** 版本号格式验证（semver） */
 const VERSION_REGEX = /^(\d+)\.(\d+)\.(\d+)(?:-([a-zA-Z0-9.-]+))?(?:\+([a-zA-Z0-9.-]+))?$/;
@@ -132,10 +133,10 @@ function main(): void {
   const changelogScript = join(cwd, 'scripts', 'generate-changelog.ts');
   if (existsSync(changelogScript)) {
     try {
-      execFileSync('npx', ['tsx', 'scripts/generate-changelog.ts', newVersion], { stdio: 'inherit' });
+      runTsxScript(cwd, 'scripts/generate-changelog.ts', [newVersion]);
       console.log('   ✅ CHANGELOG.md 已更新');
     } catch (error) {
-      console.warn('   ⚠️  生成 CHANGELOG.md 失败:', error);
+      console.warn(`   ⚠️  生成 CHANGELOG.md 失败: ${error instanceof Error ? error.message : String(error)}`);
     }
   }
 
