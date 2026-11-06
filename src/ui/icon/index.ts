@@ -41,6 +41,7 @@ import {
   Info,
   LayoutDashboard,
   Link,
+  LoaderCircle,
   Lock,
   LogIn,
   LogOut,
@@ -175,7 +176,8 @@ const lucideIcons = {
   function: SquareFunction,
 
   // 表格专用图标
-  loader: Clock, // 使用 Clock 作为加载指示器
+  loader: LoaderCircle, // 加载指示器（旋转）
+  'table-loading': LoaderCircle, // 加载状态
   'table-settings': Settings, // 表格设置
   expand: ChevronRight, // 展开
   collapse: ChevronDown, // 收起
@@ -204,7 +206,6 @@ const lucideIcons = {
   'table-more': MoreVertical, // 更多操作
   'table-checkbox': Check, // 复选框
   'table-radio': Check, // 单选框
-  'table-loading': Clock, // 加载状态
 
   // 新增缺少的图标
   move: Move, // 移动
