@@ -14,8 +14,10 @@ import { defineConfig } from 'tsup';
  * 2. **external = 全部运行时依赖** —— 组件库不打包 react / radix / lucide 等，
  *    否则消费方会拿到重复的 React 实例（Hooks 报错）。这些依赖由消费方提供。
  *
- * 3. **不压缩、不混淆** —— 组件库消费方用自己的 bundler 做 tree-shake 与压缩；
- *    本包保留可读产物 + sourcemap，便于消费方断点调试与错误栈定位。
+ * 3. **压缩产物、不产出 sourcemap** —— 组件库消费方用自己的 bundler 做 tree-shake；
+ *    本包交付**已压缩**的产物以控制安装体积与解析开销。
+ *    ⚠️ 消费方若需断点调试原始源码，需自行在 bundler 侧配置 sourcemap
+ *    （本包不再随包分发 `.map` 文件，避免 tarball 体积翻倍）。
  *
  * 4. **CSS 单独产出** —— Tailwind 是构建期工具，运行时无意义。
  *    样式在构建期全量编译成纯 CSS 交付（见 package.json#build:css），
@@ -122,13 +124,13 @@ export default defineConfig((options: Options) => {
         ignoreDeprecations: '6.0',
       },
     },
-    /** 消费方负责压缩与 tree-shake，这里保留可读产物  */
-    // 是否生成对应的调试源文件 —— 保留 sourcemap，便于消费方断点调试与错误栈定位
-    sourcemap: true,
+    // 是否生成对应的调试源文件 —— 不产出 sourcemap（见文件头注释第 3 条），
+    // 避免 tarball 体积翻倍；消费方需调试原始源码请在自身 bundler 侧配置
+    sourcemap: false,
     // 打包之前是否先清空dist文件
     clean: true,
-    // 是否压缩代码 —— 组件库不压缩（见文件头注释第 3 条），保留可读产物便于消费方调试
-    minify: false,
+    // 是否压缩代码 —— 压缩以控制安装体积与解析开销（见文件头注释第 3 条）
+    minify: true,
     // 摇树优化
     treeshake: true,
     external,

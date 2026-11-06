@@ -46,7 +46,7 @@ related:
 - ✅ `react` / `react-dom` **只能**在 `peerDependencies`；Radix primitives **必须**是 optional peer
 - ✅ 样式**必须**在**构建期**编译成 `dist/styles.css`，消费方零配置
 - ❌ 禁止把源码 `import` 的包**只**放在 `devDependencies`
-- ❌ 禁止压缩产物（保留 sourcemap，压缩交给消费方 bundler）
+- ✅ 产物**必须压缩**（`minify: true`）且**不随包分发 sourcemap**（`sourcemap: false`）—— 控制安装体积与解析开销
 - ❌ 禁止引入 `addon-vitest` / 覆盖率门槛等重复建设项
 
 ---
@@ -261,15 +261,15 @@ pnpm publish:npm:win      # 发布到 npm（Windows PowerShell）
 | `platform`     | `'browser'`                                          | ❌ **不是** `'node'` —— 这是浏览器组件库                |
 | `format`       | `['esm', 'cjs']`                                     | 双格式                                                  |
 | `outExtension` | ESM → `.mjs` / CJS → `.cjs`                          | **决定产物文件名** —— `package.json` 必须对齐（维度 ⑩） |
-| `minify`       | `false`                                              | **不压缩**，保留可调试性                                |
-| `sourcemap`    | `true`                                               | 保留 sourcemap                                          |
+| `minify`       | `true`                                               | **压缩产物**，控制安装体积与解析开销                    |
+| `sourcemap`    | `false`                                              | 不随包分发 `.map`；调试由消费方 bundler 侧配置          |
 | `dts`          | `{ compilerOptions: { ignoreDeprecations: '6.0' } }` | TS 6 deprecation 兼容（以 `tsup.config.ts` 为真值源）   |
 | `external`     | **49 个包**：react 运行时 4 + Radix 28 + 其他 17     | 全部**不打包**                                          |
 | `onSuccess`    | 复制 `theme-*.css` 到 `dist/`                        | 便于调试与单独覆盖                                      |
 
 > ⛔ **禁止在 `tsup.config.ts` 里出现重复键** —— 对象字面量的重复键会**静默取最后一个**，
 > 前面的配置被无声吞掉（实测踩过：`minify` / `sourcemap` / `clean` 各写两次，
-> 实际生效的是 `minify: true`，与「组件库不压缩」的设计决策相反）。
+> 实际生效的值与「产物必须压缩、不随包分发 sourcemap」的设计决策相反）。
 > 自检见 §M 维度 ⑪。
 
 > ⚠️ **`external` 漏一个包 = 该包被打进 bundle** → 消费方可能拿到**双 React 实例**（严重问题）。
@@ -282,12 +282,12 @@ pnpm publish:npm:win      # 发布到 npm（Windows PowerShell）
 
 ### 3.3 为什么是 tsup 而不是 Vite
 
-| 决策         | 结论                                              | 理由                                                   |
-| ------------ | ------------------------------------------------- | ------------------------------------------------------ |
-| **构建工具** | **tsup**，**不引入** `vite.config.ts`             | 组件库只需「源码 → lib + dts」；esbuild 更快、配置更少 |
-| **Vite**     | 仅作为 `@storybook/react-vite` 内部依赖存在       | Storybook 需要 dev server + HMR + CSS 处理             |
-| **测试**     | Vitest 自带 Vite 管线，**不需要**项目级 vite 配置 | `vitest.config.ts` 直接接 `defineConfig`               |
-| **压缩**     | 不压缩，保留 sourcemap                            | 压缩交给消费方 bundler；组件库需可调试                 |
+| 决策         | 结论                                              | 理由                                                          |
+| ------------ | ------------------------------------------------- | ------------------------------------------------------------- |
+| **构建工具** | **tsup**，**不引入** `vite.config.ts`             | 组件库只需「源码 → lib + dts」；esbuild 更快、配置更少        |
+| **Vite**     | 仅作为 `@storybook/react-vite` 内部依赖存在       | Storybook 需要 dev server + HMR + CSS 处理                    |
+| **测试**     | Vitest 自带 Vite 管线，**不需要**项目级 vite 配置 | `vitest.config.ts` 直接接 `defineConfig`                      |
+| **压缩**     | 压缩产物，不随包分发 sourcemap                    | 控制安装体积与解析开销；调试由消费方 bundler 侧配置 sourcemap |
 
 > 📌 **样式方案**：Tailwind v4，**构建期全量编译** —— Tailwind 是构建期工具，不进运行时依赖。
 
@@ -550,18 +550,20 @@ export default defineConfig({ platform: 'node', ... });
 export default defineConfig({ platform: 'browser', ... });
 ```
 
-### 维度 ⑥ 产物不得压缩
+### 维度 ⑥ 产物必须压缩且不随包分发 sourcemap
 
 **扫描命令**：
 
 ```bash
-rg -n "minify:" tsup.config.ts
+rg -n "minify:|sourcemap:" tsup.config.ts
 ```
 
 **判定规则**：
 
-- ❌ 违规：`minify: true`
-- ✅ 合规：`minify: false`
+- ❌ 违规：`minify: false`
+- ❌ 违规：`sourcemap: true`
+- ✅ 合规：`minify: true`
+- ✅ 合规：`sourcemap: false`
 
 ### 维度 ⑦ `dist/index.mjs` 中 react / radix 必须保持 `import`
 
@@ -684,15 +686,15 @@ $keys | Group-Object | Where-Object { $_.Count -gt 1 } | ForEach-Object { "DUPLI
 
 ```ts
 // ❌ 违规 —— minify 出现两次，实际生效的是最后一个
+minify: false,
+sourcemap: true,
+clean: true,
 minify: true,
 sourcemap: false,
-clean: true,
-minify: false,
-sourcemap: true,
 
 // ✅ 修正 —— 每个键只保留一处
-minify: false,
-sourcemap: true,
+minify: true,
+sourcemap: false,
 ```
 
 ---
@@ -768,7 +770,7 @@ npm pack --dry-run
 ### 改动构建配置时
 
 - [ ] `platform: 'browser'`（维度 ⑤）
-- [ ] `minify: false`（维度 ⑥）
+- [ ] `minify: true` 且 `sourcemap: false`（维度 ⑥）
 - [ ] `dist/index.mjs` 中 react / radix 保持 `import`（维度 ⑦）
 
 ### 改动 lint / tsconfig 时

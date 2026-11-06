@@ -229,7 +229,7 @@ src/ui/<component>/
 | **测试框架** | Vitest 5 + jsdom，**不引入** addon-vitest   | addon-vitest 走浏览器模式（需 playwright），CI 重且重复建设        |
 | **数据契约** | Zod 4（schema 即运行时校验器）              | 类型与校验同源，避免双轨维护；消费方配置开箱即用                   |
 | **国际化**   | 内置双语文案 + `useComponentMessage`        | 不引入 `react-i18next` / `i18next`；组件库无状态，语言由消费方注入 |
-| **压缩**     | 不压缩，保留 sourcemap                      | 压缩交给消费方 bundler；组件库需可调试                             |
+| **压缩**     | 压缩产物，不随包分发 sourcemap              | 控制安装体积与解析开销；调试由消费方 bundler 侧配置 sourcemap      |
 
 ---
 
@@ -310,6 +310,7 @@ pnpm publish:npm          # 2. 本地发布到 npm（需先 npm login）
 
 - [ ] `dist/index.mjs` / `dist/index.cjs` / `dist/index.d.ts` / `dist/styles.css` 均存在
 - [ ] `dist/index.mjs` 中 react / radix / zod 保持 `import`（未被打进 bundle）
+- [ ] 产物已压缩且**不含 `.map` 文件**（`minify: true` + `sourcemap: false`）
 - [ ] `npm pack --dry-run` 产物不含 `src/` `tests/` `.storybook/`
 - [ ] README 版本号与 `package.json` 一致
 - [ ] README 组件清单数量与 `src/ui/` 实际目录数一致

@@ -383,8 +383,8 @@ src/theme/styles/iconfont/iconfont.css ─┴─(build:icons)─►  dist/iconfo
 | `platform`     | `'browser'`                         | 浏览器组件库                             |
 | `target`       | `'es2020'`                          | 兼容性基线                               |
 | `dts`          | 开启（`ignoreDeprecations: '6.0'`） | 类型声明是组件库的核心产物               |
-| `sourcemap`    | `true`                              | 消费方可调试                             |
-| `minify`       | `false`                             | 压缩交给消费方 bundler                   |
+| `sourcemap`    | `false`                             | 不随包分发 `.map`，避免 tarball 体积翻倍 |
+| `minify`       | `true`                              | 压缩产物，控制安装体积与解析开销         |
 | `splitting`    | `true`（ESM）                       | 代码分割                                 |
 | `external`     | **49 个包**（见下）                 | 防止重复实例                             |
 

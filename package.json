@@ -277,8 +277,7 @@
     "@vitest/coverage-v8": "5.0.5"
   },
   "publishConfig": {
-    "access": "public",
-    "registry": "https://registry.npmjs.org"
+    "access": "public"
   },
   "engines": {
     "node": ">=22.22.2",
