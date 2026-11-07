@@ -85,3 +85,70 @@ describe('Sheet 组件', () => {
     expect(await screen.findByTestId('sheet')).toHaveClass('custom-class');
   });
 });
+
+describe('Sheet · maximizable 最大化', () => {
+  test('默认不渲染最大化按钮（缺省关闭）', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <Sheet>
+        <SheetTrigger asChild>
+          <Button>打开抽屉</Button>
+        </SheetTrigger>
+        <SheetContent data-testid="sheet" />
+      </Sheet>,
+    );
+
+    await user.click(screen.getByRole('button', { name: '打开抽屉' }));
+    await screen.findByTestId('sheet');
+
+    expect(screen.queryByRole('button', { name: '最大化' })).toBeNull();
+  });
+
+  test('maximizable 时渲染按钮，点击进入全屏（aria-pressed + 全屏类生效）', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <Sheet>
+        <SheetTrigger asChild>
+          <Button>打开抽屉</Button>
+        </SheetTrigger>
+        <SheetContent maximizable data-testid="sheet" />
+      </Sheet>,
+    );
+
+    await user.click(screen.getByRole('button', { name: '打开抽屉' }));
+    await screen.findByTestId('sheet');
+
+    const maximizeButton = screen.getByRole('button', { name: '最大化' });
+    await user.click(maximizeButton);
+
+    const content = screen.getByTestId('sheet');
+    expect(content).toHaveClass('!inset-0', '!w-full', '!h-full');
+    // 切换后按钮语义跟随状态（还原 + pressed）
+    expect(screen.getByRole('button', { name: '还原' })).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('再次点击还原（全屏类移除）', async () => {
+    const user = userEvent.setup();
+
+    render(
+      <Sheet>
+        <SheetTrigger asChild>
+          <Button>打开抽屉</Button>
+        </SheetTrigger>
+        <SheetContent maximizable data-testid="sheet" />
+      </Sheet>,
+    );
+
+    await user.click(screen.getByRole('button', { name: '打开抽屉' }));
+    await screen.findByTestId('sheet');
+
+    await user.click(screen.getByRole('button', { name: '最大化' }));
+    expect(screen.getByTestId('sheet')).toHaveClass('!inset-0');
+
+    await user.click(screen.getByRole('button', { name: '还原' }));
+    expect(screen.getByTestId('sheet')).not.toHaveClass('!inset-0');
+    expect(screen.getByRole('button', { name: '最大化' })).toHaveAttribute('aria-pressed', 'false');
+  });
+});
