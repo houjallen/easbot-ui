@@ -107,6 +107,29 @@ export const FullScreen: Story = {
   ),
 };
 
+export const Maximizable: Story = {
+  render: () => (
+    <Sheet>
+      <SheetTrigger asChild>
+        <Button variant="outline">打开可最大化面板</Button>
+      </SheetTrigger>
+      <SheetContent side="right" maximizable className="w-full sm:max-w-2xl">
+        <SheetHeader>
+          <SheetTitle>可最大化面板</SheetTitle>
+          <SheetDescription>右上角带最大化/还原按钮（与 Dialog 的 maximizable 配置风格一致），最大化时铺满全屏。</SheetDescription>
+        </SheetHeader>
+        <div className="flex-1 overflow-auto p-4">
+          {Array.from({ length: 30 }).map((_, i) => (
+            <div key={i} className="mb-4">
+              内容项 {i + 1}
+            </div>
+          ))}
+        </div>
+      </SheetContent>
+    </Sheet>
+  ),
+};
+
 export const FormIntegration: Story = {
   render: () => (
     <Sheet>

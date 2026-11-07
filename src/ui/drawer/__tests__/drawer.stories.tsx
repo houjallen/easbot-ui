@@ -64,6 +64,29 @@ export const Basic: Story = {
   ),
 };
 
+export const Maximizable: Story = {
+  render: () => (
+    <div className="flex h-screen w-full items-center justify-center">
+      <Drawer>
+        <DrawerTrigger asChild>
+          <button type="button" className={triggerClass}>
+            打开可最大化抽屉
+          </button>
+        </DrawerTrigger>
+        <DrawerContent side="right" maximizable>
+          <DrawerHeader>
+            <DrawerTitle>可最大化抽屉</DrawerTitle>
+            <DrawerDescription>右上角带最大化/还原按钮（与 Dialog / Sheet 的 maximizable 配置风格一致）</DrawerDescription>
+          </DrawerHeader>
+          <div className="p-4">
+            <p>抽屉内容区域</p>
+          </div>
+        </DrawerContent>
+      </Drawer>
+    </div>
+  ),
+};
+
 export const WithForm: Story = {
   render: () => (
     <div className="flex h-screen w-full items-center justify-center">

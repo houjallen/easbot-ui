@@ -4,6 +4,7 @@
 // eslint-disable-next-line storybook/no-renderer-packages
 import type { Meta, StoryObj } from '@storybook/react';
 import { Eye, EyeOff, Loader2, Lock, Mail, Search } from 'lucide-react';
+import { Icon } from '../../icon';
 import { useState } from 'react';
 import { Input } from '../input';
 
@@ -90,6 +91,7 @@ export const States: Story = {
 export const WithIcons: Story = {
   render: () => (
     <div className="flex w-[300px] flex-col gap-4">
+      <Input prefix={<Icon name="search" className="h-4 w-4 text-muted-foreground" />} placeholder="搜索内容..." />
       <Input prefix={<Search className="h-4 w-4 text-muted-foreground" />} placeholder="搜索..." />
       <Input prefix={<Mail className="h-4 w-4 text-muted-foreground" />} placeholder="请输入邮箱" />
       <Input prefix={<Lock className="h-4 w-4 text-muted-foreground" />} suffix={<Eye className="h-4 w-4 text-muted-foreground" />} type="password" placeholder="请输入密码" />

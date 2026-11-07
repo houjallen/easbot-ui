@@ -69,6 +69,7 @@ export default function App() {
 - **`loading` 会强制禁用**：`disabled={disabled || loading}`，无法通过 `disabled={false}` 覆盖。
 - **原生 `size` 属性被排除**：组件内部 `Omit<..., 'size' | 'prefix'>` 去掉了原生 `size`，传入不生效。
 - **前后缀会撑开输入内边距**：存在 `prefix` 时追加 `pl-10`，存在 `suffix` 时追加 `pr-10`（固定 2.5rem 预留位）。
+- **内边距用 longhand 声明（`pl-3 pr-3`，不用 `px-3`）**：`px-*` 是 shorthand，与 longhand 共存时依赖「同一样式表内 `pl` 在 `px` 之后」的级联顺序；消费方常有两份样式表（UI 库 `styles.css` 在前、业务产物在后），业务侧的 `.px-3` 会反过来覆盖 UI 侧的 `.pl-10` → 图标与文字重叠。拆成 longhand 后由 `tailwind-merge` 同组去重，不依赖样式表顺序。
 - **`iconSize` 只改图标大小，不改预留位**：默认 `'1rem'`，仅注入到前后缀元素的 `fontSize` / `width` / `height`，占位框始终是 `w-10`。
 - **前后缀必须是单个 React 元素**：内部用 `React.cloneElement` 注入尺寸；传入字符串 / 数组不会被克隆（可渲染，但不受尺寸控制）。
 - **两个类名作用层级不同**：`wrapperClassName` 作用于外层包裹 `div`，`className` 作用于 `<input>` 本身。
