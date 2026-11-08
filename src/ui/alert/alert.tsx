@@ -84,7 +84,7 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
         className={cn(eunAlertVariants({ variant }), className)} // Apply EUN's specific styles for success, warning, info
         {...props}
       >
-        {IconToRender && <div className="flex-shrink-0 self-start">{IconToRender}</div>}
+        {IconToRender && <div className="flex-shrink-0 self-center">{IconToRender}</div>}
         <div className="flex-grow">
           {children} {/* AlertTitle and AlertDescription will be passed here */}
         </div>
