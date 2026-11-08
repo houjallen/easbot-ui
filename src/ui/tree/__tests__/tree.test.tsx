@@ -49,6 +49,24 @@ describe('Tree 组件', () => {
     expect(screen.queryByText('Child 1.1')).not.toBeInTheDocument();
   });
 
+  test('statusDotClassName 应在节点名右侧渲染状态点（git 状态等外部语义）', () => {
+    const data: TreeNodeData[] = [
+      { id: 'a', name: 'a.ts', iconName: 'file', isLeaf: true, statusDotClassName: 'bg-warning' },
+      { id: 'b', name: 'b.ts', iconName: 'file', isLeaf: true },
+    ];
+    render(<Tree data={data} />);
+
+    // 带状态的节点：装饰 span（aria-hidden）携带状态类
+    const rowA = screen.getByText('a.ts').closest('div[role="button"]');
+    const dot = rowA?.querySelector('span[aria-hidden="true"]');
+    expect(dot).not.toBeNull();
+    expect(dot).toHaveClass('bg-warning');
+
+    // 无状态的节点：不渲染状态点 span（iconName 的 IconButton 是 button 元素，不冲突）
+    const rowB = screen.getByText('b.ts').closest('div[role="button"]');
+    expect(rowB?.querySelector('span[aria-hidden="true"]')).toBeNull();
+  });
+
   test('点击叶子节点应能选中', () => {
     const handleSelect = vi.fn();
     render(<Tree data={testTreeData} initialExpandedIds={new Set(['1'])} onSelectChange={handleSelect} />);

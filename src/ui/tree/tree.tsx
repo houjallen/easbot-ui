@@ -47,6 +47,12 @@ export interface TreeNodeData {
    * @default false
    */
   isLeaf?: boolean;
+  /**
+   * 状态点类名（可选）—— 渲染在节点名称右侧的小圆点（如 git 状态：
+   * added=`bg-success` / modified=`bg-warning` / deleted=`bg-destructive`）。
+   * 仅负责样式，语义由调用方保证；纯装饰，读屏忽略。
+   */
+  statusDotClassName?: string;
 }
 
 /** 递归节点组件的内部属性 */
@@ -330,6 +336,8 @@ const TreeNode: React.FC<TreeNodeProps> = ({ node }) => {
           <IconButton size={20} shape="square" disabled={isDisabled} icon={<Icon name={node.iconName} className="h-4 w-4 text-muted-foreground" />} className="mr-2" aria-hidden="true" />
         )}
         <span className="select-none text-sm">{node.name}</span>
+        {/* 状态点（可选）—— git 状态等外部语义的轻量可视化，纯装饰 */}
+        {node.statusDotClassName && <span aria-hidden="true" className={cn('size-1.5 shrink-0 rounded-full', node.statusDotClassName)} />}
       </div>
       <CollapsibleContent className="pl-6">{hasChildren && node.children?.map((child) => <TreeNode key={child.id} node={child} />)}</CollapsibleContent>
     </Collapsible>

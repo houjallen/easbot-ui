@@ -139,9 +139,10 @@ const [nodes, setNodes] = useState<TreeNodeData[]>([]);
 />;
 ```
 
-| 字段                  | 类型      | 说明                                                                               |
-| --------------------- | --------- | ---------------------------------------------------------------------------------- |
-| `TreeNodeData.isLeaf` | `boolean` | 是否为叶子节点（无子节点）。懒加载场景**必须**用它区分「确实是叶子」与「尚未加载」 |
+| 字段                              | 类型      | 说明                                                                                                                                                           |
+| --------------------------------- | --------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `TreeNodeData.isLeaf`             | `boolean` | 是否为叶子节点（无子节点）。懒加载场景**必须**用它区分「确实是叶子」与「尚未加载」                                                                             |
+| `TreeNodeData.statusDotClassName` | `string`  | 状态点类名，渲染在节点名右侧的小圆点（如 git 状态：added=`bg-success` / modified=`bg-warning` / deleted=`bg-destructive`）。纯装饰，读屏忽略；语义由调用方保证 |
 
 加载中展开箭头渲染旋转 loader；加载失败不标记已加载，节点可再次展开重试。
 
@@ -164,7 +165,7 @@ const [nodes, setNodes] = useState<TreeNodeData[]>([]);
 
 `TreeProps` 是 `Tree` 的属性接口，继承 `React.HTMLAttributes<HTMLDivElement>` 与 `UiMessageProps`（`locale` / `messages`）。
 
-> 📌 `TreeNodeData`（`id` / `name` / `iconName?` / `children?` / `disabled?` / `isLeaf?`）是**数据类型**而非 Props —— 它描述节点结构，通过 `TreeProps.data` 传入。
+> 📌 `TreeNodeData`（`id` / `name` / `iconName?` / `children?` / `disabled?` / `isLeaf?` / `statusDotClassName?`）是**数据类型**而非 Props —— 它描述节点结构，通过 `TreeProps.data` 传入。
 
 ## 无障碍
 
