@@ -47,8 +47,7 @@
     "version:major": "tsx scripts/bump-version.ts major",
     "publish:npm": "bash scripts/publish.sh",
     "publish:npm:win": "powershell -ExecutionPolicy Bypass -File scripts/publish.ps1",
-    "publish:list": "tsx ./scripts/list-published-versions.ts",
-    "publish:diag": "powershell -ExecutionPolicy Bypass -File C:\\Users\\houjian\\AppData\\Local\\Temp\\pub-diag4.ps1"
+    "publish:list": "tsx ./scripts/list-published-versions.ts"
   },
   "keywords": [
     "react",
