@@ -99,7 +99,7 @@ export default function App() {
 
 - **`side` 有四个取值**：`'top'` / `'right'` / `'bottom'` / `'left'`，默认 `'right'`；分别对应不同的滑入 / 滑出方向与定位类（`right` / `left` 为全高，`w-3/4 sm:max-w-sm`；`top` / `bottom` 为 `h-auto`）。
 - **props 与 Radix Dialog 一致**：`Sheet` / `SheetTrigger` / `SheetClose` / `SheetHeader` / `SheetFooter` / `SheetTitle` / `SheetDescription` 均是 Radix Dialog 对应部件的薄封装，props 完全一致；`SheetContent` 在 Radix `Dialog.Content` 之上扩展了三个自有属性 —— `side`（方向）、`maximizable`（最大化按钮）与 `UiMessageProps`（`locale` / `messages`，供关闭按钮与最大化按钮文案国际化）。
-- **`maximizable` 在内容区右上角追加最大化 / 还原按钮**（位于关闭按钮左侧，`absolute top-4 right-10`）；最大化时通过 `!inset-0 !w-full !max-w-none !h-full !min-h-0 !translate-x-0 !translate-y-0 !rounded-none !border-0` 覆盖 `side` 定位，铺满全屏。
+- **`maximizable` 在内容区右上角追加最大化 / 还原按钮**（位于关闭按钮左侧，`absolute top-4 right-12`（规格复用关闭按钮基线 `overlayCloseButtonClass`，仅位置错开））；最大化时通过 `!inset-0 !w-full !max-w-none !h-full !min-h-0 !translate-x-0 !translate-y-0 !rounded-none !border-0` 覆盖 `side` 定位，铺满全屏。
 - **最大化状态是组件内部状态**：切换后组件的 `maximized` 类在前、消费方 `className` 在后（`cn` 末位优先），因此消费方自定义类名优先级最高。
 - **最大化按钮文案复用 `dialog` 文案域**：`maximize`（zh-CN「最大化」/ en-US `Maximize`）与 `restore`（zh-CN「还原」/ en-US `Restore`），可用 `locale` / `messages` 覆盖。
 - **`SheetContent` 内部已自带 `SheetPortal` + `SheetOverlay`**，无需再手动包裹 `SheetPortal`。

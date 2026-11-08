@@ -99,7 +99,7 @@ export default function App() {
 
 - **`side` 有四个取值**：`'top'` / `'right'` / `'bottom'` / `'left'`，默认 `'bottom'`；`top` / `bottom` 为 `max-h-[80vh]` 并带 `mt-24` / `mb-24` 的安全间距，`left` / `right` 为 `w-3/4 sm:max-w-sm`。
 - **props 与 `vaul` 一致**：`Drawer` / `DrawerTrigger` / `DrawerClose` / `DrawerOverlay` / `DrawerHeader` / `DrawerFooter` / `DrawerTitle` / `DrawerDescription` 均是 `vaul` 对应部件的薄封装，props 完全一致；`DrawerContent` 在 `vaul` `Drawer.Content` 之上扩展了三个自有属性 —— `side`（方向）、`maximizable`（最大化按钮）与 `UiMessageProps`（`locale` / `messages`，供关闭按钮与最大化按钮文案国际化）。
-- **`maximizable` 在内容区右上角追加最大化 / 还原按钮**（位于关闭按钮左侧，`absolute top-4 right-10`）；最大化时通过 `!inset-0 !w-full !max-w-none !h-full !max-h-full !mt-0 !mb-0 !translate-x-0 !translate-y-0 !rounded-none !border-0` 覆盖 `side` 定位，铺满全屏。
+- **`maximizable` 在内容区右上角追加最大化 / 还原按钮**（位于关闭按钮左侧，`absolute top-4 right-12`（规格复用关闭按钮基线 `overlayCloseButtonClass`，仅位置错开））；最大化时通过 `!inset-0 !w-full !max-w-none !h-full !max-h-full !mt-0 !mb-0 !translate-x-0 !translate-y-0 !rounded-none !border-0` 覆盖 `side` 定位，铺满全屏。
 - **最大化状态是组件内部状态**：切换后组件的 `maximized` 类在前、消费方 `className` 在后（`cn` 末位优先），因此消费方自定义类名优先级最高。
 - **最大化按钮文案复用 `dialog` 文案域**：`maximize`（zh-CN「最大化」/ en-US `Maximize`）与 `restore`（zh-CN「还原」/ en-US `Restore`），可用 `locale` / `messages` 覆盖。
 - **拖拽指示条只在 `side="bottom"` 时显示**（`side === 'bottom' && 'block'`），其它方向隐藏。

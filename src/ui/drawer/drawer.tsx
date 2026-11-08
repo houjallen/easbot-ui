@@ -11,6 +11,7 @@ import {
   DrawerTitle as DsDrawerTitle,
   DrawerTrigger as DsDrawerTrigger,
 } from '../../design-system/components/ui/drawer';
+import { overlayCloseButtonClass } from '../../design-system/components/ui/overlay-surface';
 import type { UiMessageProps } from '../../utils/ui-message';
 import { cn } from '../../utils/classnames';
 import { useComponentMessage } from '../../utils/use-component-message';
@@ -20,8 +21,9 @@ import React from 'react';
 /**
  * 扩展型 DrawerContent，支持最大化按钮（`maximizable` 属性，与 Dialog / Sheet 同模式）。
  *
- * 默认不显示最大化按钮；开启后右上角（`top-4 right-10`，与关闭按钮错位）出现
- * 最大化/还原切换，最大化时覆盖 side 定位铺满全屏。
+ * 默认不显示最大化按钮；开启后右上角出现最大化/还原切换 —— 规格与关闭按钮
+ * （`overlayCloseButtonClass`）完全一致，仅位置错开到 `right-12`（中间留 8px 间距），
+ * 最大化时覆盖 side 定位铺满全屏。
  */
 export interface EunDrawerContentProps extends React.ComponentProps<typeof DsDrawerContent>, UiMessageProps {
   /** 是否显示最大化按钮 */
@@ -47,14 +49,16 @@ const DrawerContent = React.forwardRef<HTMLDivElement, EunDrawerContentProps>(({
         className,
       )}
     >
-      {/* 右上角最大化/还原按钮，仅在 maximizable 时显示（与关闭按钮 right-4 错位到 right-10） */}
+      {/* 右上角最大化/还原按钮，仅在 maximizable 时显示 —— 规格复用关闭按钮基线，仅位置错开 right-12 */}
       {maximizable && (
         <button
           type="button"
           aria-label={toggleLabel}
           aria-pressed={maximized}
-          // 焦点态约定与 Dialog / Sheet 最大化按钮一致（focus-visible + outline 绘制在元素之外）
-          className="absolute top-4 right-10 inline-flex size-6 items-center justify-center rounded-xs opacity-70 transition-opacity hover:bg-accent hover:opacity-100 focus:outline-hidden focus-visible:outline-2 focus-visible:outline-ring/70 focus-visible:outline-offset-2 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
+          // 📌 与关闭按钮（overlayCloseButtonClass）像素级一致：同盒子尺寸 size-6、
+          //    同 opacity 基线 70→100、同 ring 焦点态；twMerge 把 right-4 覆盖为 right-12
+          //    （关闭按钮与最大化按钮之间留 8px 间距）
+          className={cn(overlayCloseButtonClass, 'right-12')}
           onClick={() => setMaximized((m) => !m)}
         >
           {maximized ? <Minimize /> : <Maximize />}

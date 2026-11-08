@@ -10,6 +10,7 @@
 import { cn } from '../../utils/classnames';
 import { useComponentMessage } from '../../utils/use-component-message';
 import type { UiMessageProps } from '../../utils/ui-message';
+import { overlayCloseButtonClass } from '../../design-system/components/ui/overlay-surface';
 import {
   Dialog,
   DialogClose,
@@ -27,7 +28,9 @@ import * as React from 'react';
 
 /**
  * 扩展型 DialogContent，支持最大化按钮（maximizable 属性）
- * 默认不显示最大化按钮，仅在 maximizable 为 true 时渲染
+ *
+ * 默认不显示最大化按钮；开启后右上角出现最大化/还原切换 —— 规格与关闭按钮
+ * （`overlayCloseButtonClass`）完全一致，仅位置错开到 `right-12`（中间留 8px 间距）。
  */
 export interface EunDialogContentProps extends React.ComponentProps<typeof DsDialogContent>, UiMessageProps {
   /** 是否显示最大化按钮 */
@@ -46,20 +49,21 @@ export const EunDialogContent = React.forwardRef<HTMLDivElement, EunDialogConten
       {...props}
       className={cn(maximized ? '!max-w-none !w-full !h-full !top-0 !left-0 !translate-x-0 !translate-y-0 fixed inset-0 m-0 rounded-none' : '', className)}
     >
-      {/* 右上角最大化/还原按钮，仅在 maximizable 时显示 */}
+      {/* 右上角最大化/还原按钮，仅在 maximizable 时显示 —— 规格复用关闭按钮基线，仅位置错开 right-12 */}
       {maximizable && (
         <button
           type="button"
           aria-label={toggleLabel}
-          // 📌 焦点指示用 `outline`（绘制在元素**之外**）而非 `ring`（紧贴边缘）——
-          //    圆形/方形按钮上 `ring` 与 `border-radius` 重合，视觉上就是一圈「描边」，
-          //    会被误读为「选中态」。详见 `ui/icon/icon-button.tsx` 的「焦点态约定」。
+          // 📌 与关闭按钮（overlayCloseButtonClass）像素级一致：同盒子尺寸 size-6、
+          //    同 opacity 基线 70→100、同 ring 焦点态（ring-offset-2 绘制在元素之外，
+          //    避免「ring 紧贴边缘被误读为选中态」）；twMerge 把 right-4 覆盖为 right-12
+          //    （关闭按钮与最大化按钮之间留 8px 间距）。
           // 📌 该按钮是 Dialog 内首个可聚焦元素，Radix 打开时会自动聚焦 ——
-          //    用 `focus-visible:` 而非 `focus:`，避免「打开即选中态」。
-          className="absolute top-4 right-10 inline-flex size-6 items-center justify-center rounded-xs opacity-70 transition-opacity hover:bg-accent hover:opacity-100 focus:outline-hidden focus-visible:outline-2 focus-visible:outline-ring/70 focus-visible:outline-offset-2 disabled:cursor-not-allowed [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0"
+          //    焦点态用 `focus-visible:`（基线类已如此），避免「打开即选中态」。
           // 📌 **不得**写内联 `style={{ cursor: 'pointer' }}` ——
           //    内联样式优先级最高，会**覆盖**禁用态的 `disabled:cursor-not-allowed`，
           //    禁用时仍显示可点击的箭头。指针样式由 `prefix.css` 的全局规则统一处理。
+          className={cn(overlayCloseButtonClass, 'right-12')}
           onClick={() => setMaximized((m) => !m)}
         >
           {maximized ? <Minimize /> : <Maximize />}
