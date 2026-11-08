@@ -22,11 +22,14 @@
 
 import * as React from 'react';
 
-import { isSupportedLocale, resolveLocale } from '../utils/locale';
+import { isSupportedLocale, resolveLocale, LOCALE_STORAGE_KEY } from '../utils/locale';
 import type { Locale } from '../utils/locale';
 
-/** 语言存储键名 */
-export const LOCALE_STORAGE_KEY = 'eas-ui-locale';
+/**
+ * 语言存储键名 —— 真值源在 `utils/locale.ts`（与 `getLocaleOnClient` /
+ * `setLocaleOnClient` 共用同一 key），此处 re-export 保持包根导出不变。
+ */
+export { LOCALE_STORAGE_KEY } from '../utils/locale';
 
 /** 语言上下文值 */
 export interface LocaleContextValue {
