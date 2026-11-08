@@ -1,4 +1,4 @@
-# @easbot/ui 发布脚本（Windows PowerShell）
+﻿# @easbot/ui 发布脚本（Windows PowerShell）
 #
 # 前置条件：已执行 npm login（凭据存于 ~/.npmrc，pnpm 与 npm 共用）
 #
@@ -17,7 +17,7 @@ Write-Host "Checking npm login..." -ForegroundColor Yellow
 # pnpm whoami 与 npm whoami 共用同一份 ~/.npmrc 凭据
 $prevEAP = $ErrorActionPreference
 $ErrorActionPreference = 'Continue'
-$npmUser = (& pnpm.cmd whoami *>&1 | Out-String).Trim()
+$npmUser = (& npm.cmd whoami --loglevel error *>&1 | Out-String).Trim()
 $ErrorActionPreference = $prevEAP
 if ([string]::IsNullOrWhiteSpace($npmUser)) {
     Write-Host "❌ Not logged in to npm, run: npm login" -ForegroundColor Red
@@ -33,16 +33,15 @@ if ($LASTEXITCODE -ne 0) {
     exit $LASTEXITCODE
 }
 
-Write-Host ""
 Write-Host "Publishing to npm..." -ForegroundColor Cyan
-# --no-git-checks：跳过 pnpm 的 git 检查（当前分支 / 工作区是否干净）。
+# --git-checks false：跳过 pnpm 的 git 检查（当前分支 / 工作区是否干净）。
 # 发布前已由 CI 与人工确认过版本与产物，此处不再重复拦截。
-& pnpm publish --access public --no-git-checks --registry https://registry.npmjs.org
+& pnpm publish --access public --git-checks false --registry https://registry.npmjs.org
 if ($LASTEXITCODE -ne 0) {
-    Write-Host "❌ Publish failed (exit $LASTEXITCODE)" -ForegroundColor Red
+    Write-Host "Publish failed (exit $LASTEXITCODE)" -ForegroundColor Red
     exit $LASTEXITCODE
 }
 
 Write-Host ""
-Write-Host "✅ Publish successful!" -ForegroundColor Green
+Write-Host "Publish successful!" -ForegroundColor Green
 Write-Host "Package: https://www.npmjs.com/package/$pkgName" -ForegroundColor Cyan
