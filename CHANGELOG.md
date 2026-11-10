@@ -1,5 +1,18 @@
 # EASBot UI 更新日志
 
+## 0.3.37
+
+_2026-11-09_
+
+### 🐛 修复
+
+- fix(alert): 修正为图标居中 ([e0a41c5](https://github.com/houjallen/easbot-ui/commit/e0a41c5))
+- fix(build): 发布脚本杜绝「假成功」—— BOM 编码修复 + 发布后 registry 校验 ([5145af1](https://github.com/houjallen/easbot-ui/commit/5145af1))
+
+### 🔧 构建/工具
+
+- chore(build): 移除临时的 publish:diag 诊断脚本 ([21fd713](https://github.com/houjallen/easbot-ui/commit/21fd713))
+
 ## 0.3.36
 
 _2026-11-08_
