@@ -13,6 +13,7 @@ import { render, screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import * as React from 'react';
 import { describe, expect, it, vi } from 'vitest';
+import { Controller, useForm } from 'react-hook-form';
 
 import { CronPicker } from '../cron-picker';
 
@@ -206,6 +207,78 @@ describe('CronPicker 组件', () => {
       expect(screen.getByRole('tab', { name: '日' })).toBeInTheDocument();
       expect(screen.getByRole('tab', { name: '月' })).toBeInTheDocument();
       expect(screen.getByRole('tab', { name: '周' })).toBeInTheDocument();
+    });
+  });
+
+  describe('表单集成（form field 支持）', () => {
+    it('HTML 属性（id / name / data-* / autoComplete）应该透传到真实 input 元素', () => {
+      render(<CronPicker id="cron-input" name="cron" data-testid="cron-field" autoComplete="off" />);
+      const input = getInput();
+      expect(input).toHaveAttribute('id', 'cron-input');
+      expect(input).toHaveAttribute('name', 'cron');
+      expect(input).toHaveAttribute('data-testid', 'cron-field');
+      expect(input).toHaveAttribute('autocomplete', 'off');
+    });
+
+    it('外部 onBlur 应该与内部校验串联（合法提交也收到 event）', async () => {
+      const user = userEvent.setup();
+      const handleBlur = vi.fn();
+      const handleChange = vi.fn();
+      render(<CronPicker onChange={handleChange} onBlur={handleBlur} />);
+      await user.type(getInput(), '0 9 * * *');
+      await user.tab();
+      expect(handleChange).toHaveBeenCalledWith('0 9 * * *');
+      expect(handleBlur).toHaveBeenCalledTimes(1);
+      const blurEvent = handleBlur.mock.calls[0]?.[0] as React.FocusEvent<HTMLInputElement> | undefined;
+      expect(blurEvent?.target).toBe(getInput());
+    });
+
+    it('校验失败时外部 onBlur 仍然触发（RHF rules 校验不依赖内部结果）', async () => {
+      const user = userEvent.setup();
+      const handleBlur = vi.fn();
+      render(<CronPicker onBlur={handleBlur} />);
+      await user.type(getInput(), '60 * * * *');
+      await user.tab();
+      expect(screen.getByText(/第 1 段无效：60/)).toBeInTheDocument();
+      expect(handleBlur).toHaveBeenCalledTimes(1);
+    });
+
+    /**
+     * react-hook-form 集成（Controller / FormField 形态）：
+     * 值组件的 onChange 是裸值语义（非 event）—— RHF 对自定义受控组件的标准接法是
+     * Controller 的 `field` 整体透传（field.onChange 兼容裸值与 event）。
+     * ⚠️ `register()` 展开不适用于值组件（其 onChange 强依赖 event.target）。
+     */
+    it('react-hook-form Controller field 透传：裸值 onChange 入库 + onBlur 标记 touched + rules 校验', async () => {
+      const user = userEvent.setup();
+
+      function FormHarness() {
+        const { control, watch, formState } = useForm<{ cron: string }>({ defaultValues: { cron: '' }, mode: 'onTouched' });
+        const value = watch('cron');
+        return (
+          <>
+            <Controller control={control} name="cron" rules={{ required: true }} render={({ field }) => <CronPicker {...field} />} />
+            <span data-testid="rhf-value">{value ?? ''}</span>
+            <span data-testid="rhf-touched">{String(!!formState.touchedFields.cron)}</span>
+            <span data-testid="rhf-required-error">{String(!!formState.errors.cron)}</span>
+          </>
+        );
+      }
+
+      render(<FormHarness />);
+
+      // 手输合法表达式 + 失焦：裸值经 field.onChange 直入 RHF，串联的 onBlur 标记 touched
+      await user.type(getInput(), '0 9 * * *');
+      await user.tab();
+      expect(screen.getByTestId('rhf-value')).toHaveTextContent('0 9 * * *');
+      expect(screen.getByTestId('rhf-touched')).toHaveTextContent('true');
+      expect(screen.getByTestId('rhf-required-error')).toHaveTextContent('false');
+
+      // 清空 + 失焦：onChange(undefined) → RHF 值为 undefined → required rules 命中
+      await user.clear(getInput());
+      await user.tab();
+      expect(screen.getByTestId('rhf-value')).toHaveTextContent('');
+      expect(screen.getByTestId('rhf-required-error')).toHaveTextContent('true');
     });
   });
 });

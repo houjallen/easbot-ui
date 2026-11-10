@@ -28,13 +28,26 @@ import { CronPickerPanel } from './cron-picker-panel';
 import type { CronPreset } from './cron-utils';
 import { DEFAULT_CRON_PRESETS, isValidCron, normalizeExpression, parseCron } from './cron-utils';
 
-export interface CronPickerProps extends UiMessageProps {
+export interface CronPickerProps extends Omit<React.ComponentProps<'input'>, 'value' | 'onChange' | 'size' | 'type'>, UiMessageProps {
   /** 受控值：cron 表达式（传 `undefined` 表示清空） */
   value?: string;
   /** 非受控初始值 */
   defaultValue?: string;
-  /** 值变化回调（面板编辑实时触发；手输在失焦且合法时触发；清空时回传 `undefined`） */
+  /**
+   * 值变化回调（面板编辑实时触发；手输在失焦且合法时触发；清空时回传 `undefined`）。
+   *
+   * 📌 参数直接是**值本身**（非 event 对象）—— react-hook-form 集成时把
+   *    `Controller` / `FormField` 的 `field` 整体透传即可（`field.onChange`
+   *    兼容裸值与 event）；⚠️ `register()` 展开是纯 event 语义，不适用于值组件。
+   */
   onChange?: (value: string | undefined) => void;
+  /**
+   * 外部失焦回调 —— 与内部手输校验**串联**（先内部校验，再透传）。
+   *
+   * 📌 react-hook-form `Controller` 的 `field.onBlur`（标记 touched / 触发 rules）
+   *    在此生效：不透传的话 RHF 的失焦校验链路会被内部校验吞掉。
+   */
+  onBlur?: React.FocusEventHandler<HTMLInputElement>;
   /** 占位符文本（缺省取内置文案） */
   placeholder?: string;
   /** 是否禁用 */
@@ -45,8 +58,6 @@ export interface CronPickerProps extends UiMessageProps {
   error?: boolean;
   /** 外部错误信息（优先于内置校验错误展示） */
   errorMessage?: string;
-  /** 输入框名称 */
-  name?: string;
   /** 是否必填 */
   required?: boolean;
   /** 是否显示面板预设快捷区 */
@@ -65,12 +76,12 @@ export const CronPicker = React.forwardRef<HTMLInputElement, CronPickerProps>(
       value,
       defaultValue = '',
       onChange,
+      onBlur,
       placeholder,
       disabled = false,
       readOnly = false,
       error = false,
       errorMessage,
-      name,
       required,
       showPresets = true,
       presets,
@@ -109,12 +120,15 @@ export const CronPicker = React.forwardRef<HTMLInputElement, CronPickerProps>(
       onChange?.(next || undefined);
     };
 
-    // 手输：失焦时校验 —— 合法提交并回填归一化文本；非法定位错误并保持草稿
-    const handleBlur = () => {
+    // 手输：失焦时校验 —— 合法提交并回填归一化文本；非法定位错误并保持草稿。
+    // 📌 内部校验完成后**串联**外部 onBlur（RHF register 展开的 onBlur 在此生效），
+    //    外部回调始终执行（校验失败也通知 —— RHF rules 校验不依赖内部结果）
+    const handleBlur = (event: React.FocusEvent<HTMLInputElement>) => {
       const text = inputText.trim();
       if (!text) {
         setInternalError(undefined);
         emit('');
+        onBlur?.(event);
         return;
       }
       if (isValidCron(text)) {
@@ -122,11 +136,13 @@ export const CronPicker = React.forwardRef<HTMLInputElement, CronPickerProps>(
         setInputText(normalized);
         setInternalError(undefined);
         emit(normalized);
+        onBlur?.(event);
         return;
       }
       const parsed = parseCron(text);
       const detail = parsed.error && parsed.error.field >= 0 ? t('invalidField', { field: parsed.error.field + 1, segment: parsed.error.segment }) : t('invalidExpression');
       setInternalError(`${detail}，${t('expressionExample')}`);
+      onBlur?.(event);
     };
 
     // 面板编辑：实时提交并同步输入框文本（面板保持展开，由用户主动关闭）
@@ -149,7 +165,6 @@ export const CronPicker = React.forwardRef<HTMLInputElement, CronPickerProps>(
           <div className={cn('relative', disabled && 'cursor-not-allowed', className)} aria-disabled={disabled || undefined}>
             <Input
               ref={ref}
-              name={name}
               value={inputText}
               onChange={(e) => {
                 setInputText(e.target.value);

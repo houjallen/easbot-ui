@@ -8,8 +8,10 @@
 
 import type { Meta, StoryObj } from '@storybook/react';
 import { fn } from 'storybook/test';
+import { useForm } from 'react-hook-form';
 
 import { CronPicker } from '../cron-picker';
+import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '../../form';
 
 const meta: Meta<typeof CronPicker> = {
   title: 'EASAI/CronPicker',
@@ -92,5 +94,59 @@ export const WithoutPresets: Story = {
     showPresets: false,
     defaultValue: '*/10 9-18 * * 1-5',
     onChange: fn(),
+  },
+};
+
+/**
+ * 表单集成（react-hook-form Form 体系）
+ *
+ * 📌 CronPicker 的 props 与原生 input 等式对齐（`extends ComponentProps<'input'>`
+ *    + 值语义 onChange/onBlur）：
+ * - `Controller`（FormField）的 `field` 可整体 `{...field}` 透传；
+ * - `register('cron')` 展开的 name / onChange / onBlur / ref 直接可用；
+ * - `FormControl` 经 Slot 注入的 id / aria-describedby / aria-invalid 落到真实 input。
+ */
+export const InReactHookForm: Story = {
+  render: () => {
+    function FormDemo() {
+      const form = useForm<{ cron: string }>({
+        defaultValues: { cron: '*/5 * * * *' },
+        mode: 'onBlur',
+      });
+      return (
+        <Form {...form}>
+          <form className="grid w-96 gap-4" onSubmit={form.handleSubmit(() => {})}>
+            <FormField
+              control={form.control}
+              name="cron"
+              rules={{ required: '调度表达式不能为空' }}
+              render={({ field }) => (
+                <FormItem>
+                  <FormLabel>调度表达式</FormLabel>
+                  <FormControl>
+                    <CronPicker {...field} placeholder="例如：*/5 * * * *" />
+                  </FormControl>
+                  <FormDescription>支持手输（失焦校验）与面板结构化编辑；清空提交将命中必填校验。</FormDescription>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
+            <button type="submit" className="h-8 w-fit rounded-md bg-primary px-3 text-sm font-medium text-primary-foreground">
+              提交
+            </button>
+          </form>
+        </Form>
+      );
+    }
+    return <FormDemo />;
+  },
+  name: 'react-hook-form 表单集成',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '与 UI 库 Form 体系（Form / FormField / FormItem / FormLabel / FormControl / FormMessage）端到端集成：field 整体透传，rules 校验与错误文案由 FormMessage 承载；clear 提交触发 required 错误。',
+      },
+    },
   },
 };
