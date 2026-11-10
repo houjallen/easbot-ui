@@ -1,5 +1,18 @@
 # EASBot UI 更新日志
 
+## 0.4.0
+
+_2026-11-10_
+
+### ✨ 新功能
+
+- feat(cron): 新增 CronPicker cron 表达式编辑器组件 ([5709f60](https://github.com/houjallen/easbot-ui/commit/5709f60))
+
+### 🐛 修复
+
+- fix(icon): default 变体改为继承文本色（currentColor），修复彩色按钮中图标不可见 ([b78f0c3](https://github.com/houjallen/easbot-ui/commit/b78f0c3))
+- fix(alert): 图标容器 flex 化消除基线空隙，修复图标偏上不居中 ([1a59d6a](https://github.com/houjallen/easbot-ui/commit/1a59d6a))
+
 ## 0.3.37
 
 _2026-11-09_

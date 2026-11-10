@@ -6,7 +6,7 @@
 
 ## Version
 
-v0.3.37
+v0.4.0
 
 ## Introduction
 
