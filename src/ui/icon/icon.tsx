@@ -32,7 +32,14 @@ export interface IconProps extends UiMessageProps {
 
 // 变体颜色映射，统一由外层容器控制
 const variantColor: Record<IconVariant, string> = {
-  default: 'text-[var(--foreground)]',
+  // 📌 default 继承上下文文本色（currentColor）而非硬编码 foreground ——
+  //    lucide / radix 的 svg 本身 stroke=currentColor，图标作为内联元素默认应跟随
+  //    父级文本色：正文中 = foreground（视觉不变）；彩色按钮（如 primary 黑底白字）
+  //    中 = 按钮前景色（反色可见）；muted 文本容器中 = muted（与文案同色更协调）。
+  //    ⚠️ 硬编码 foreground 的历史行为：Icon 外层 span 自带明确 color，**截断了**
+  //    继承链 —— svg 上的 text-current 只能取到 span 的 foreground，导致主按钮
+  //    （text-primary-foreground）里图标仍是前景黑色、不可见。
+  default: 'text-current',
   destructive: 'text-[var(--destructive)]',
   success: 'text-[var(--success)]',
   warning: 'text-[var(--warning)]',

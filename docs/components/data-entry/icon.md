@@ -77,11 +77,16 @@ registerIcon('my-icon', MyIcon);
 
 | variant       | 类名                        |
 | ------------- | --------------------------- |
-| `default`     | `text-[var(--foreground)]`  |
+| `default`     | `text-current`              |
 | `destructive` | `text-[var(--destructive)]` |
 | `success`     | `text-[var(--success)]`     |
 | `warning`     | `text-[var(--warning)]`     |
 | `info`        | `text-[var(--info)]`        |
+
+> ⚠️ **`default` 变体继承上下文文本色（currentColor）** —— 图标作为内联 svg
+> （`stroke="currentColor"`）默认跟随父级文本色：正文中 = foreground（视觉不变）；
+> primary 等彩色按钮中 = 按钮前景色（反色可见）；muted 文本旁 = muted（与文案同色）。
+> 历史行为为硬编码 `text-[var(--foreground)]`，会截断继承链，导致黑底白字按钮里图标不可见。
 
 `IconButton` 的 `shape` 取值：`'circle'`（默认，`rounded-full`）/ `'square'`（`rounded-[var(--radius-md)]`）。
 

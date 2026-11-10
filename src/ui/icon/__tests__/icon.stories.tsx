@@ -181,6 +181,10 @@ export const LucideRegisteredIcons: StoryObj<typeof Icon> = {
 import { IconButton } from '../icon-button';
 
 export const IconButtonDemo: StoryObj = {
+  args: {
+    variant: 'destructive',
+  },
+
   render: () => (
     <div
       style={{
@@ -218,7 +222,9 @@ export const IconButtonDemo: StoryObj = {
       </IconButton>
     </div>
   ),
+
   name: 'IconButton 图标按钮演示',
+
   parameters: {
     docs: {
       description: {
@@ -616,6 +622,100 @@ export const SortIcons: Story = {
     docs: {
       description: {
         story: '演示升序、降序、默认三种排序状态的图标。',
+      },
+    },
+  },
+};
+
+/**
+ * 彩色按钮中的图标（currentColor 继承契约）
+ *
+ * 📌 **default variant 必须继承上下文文本色** —— 历史行为：Icon 外层 span 硬编码
+ *    `text-[var(--foreground)]`，截断了 CSS 继承链，导致 primary（黑底白字）按钮里
+ *    图标仍是前景黑色、不可见。修复后 default = `text-current`，图标跟随父级文本色：
+ *    正文中 = foreground；primary 按钮中 = primary-foreground（反色）；
+ *    destructive 按钮中 = destructive-foreground；muted 文本旁 = muted（同色协调）。
+ */
+export const IconInButtons: Story = {
+  render: () => (
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: 16, alignItems: 'center' }}>
+      <button type="button" className="inline-flex items-center gap-1.5 rounded-md bg-primary px-3 py-1.5 text-sm font-medium text-primary-foreground">
+        <Icon name="plus" size={14} />
+        主按钮（primary 反色）
+      </button>
+      <button type="button" className="inline-flex items-center gap-1.5 rounded-md border border-input bg-background px-3 py-1.5 text-sm font-medium">
+        <Icon name="plus" size={14} />
+        描边按钮（正文色）
+      </button>
+      <button type="button" className="inline-flex items-center gap-1.5 rounded-md bg-destructive px-3 py-1.5 text-sm font-medium text-destructive-foreground">
+        <Icon name="trash" size={14} />
+        危险按钮（反色）
+      </button>
+      <span className="inline-flex items-center gap-1.5 text-sm text-muted-foreground">
+        <Icon name="info" size={14} />
+        muted 文本（图标与文案同色）
+      </span>
+    </div>
+  ),
+  name: '彩色按钮中的图标（currentColor 继承）',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '锁定 default variant 的 currentColor 继承契约：图标在任何文本色上下文中都应与文案同色 —— 主按钮里反色可见（历史 bug：硬编码 foreground 导致黑底按钮里图标不可见）、muted 文本旁与文案协调。',
+      },
+    },
+  },
+};
+
+/**
+ * 未注册 name 的边界行为
+ */
+export const UnregisteredIconBoundary: Story = {
+  render: () => (
+    <div style={{ display: 'flex', gap: 16, alignItems: 'center' }}>
+      <Icon name="info" size={24} />
+      <span style={{ fontSize: 13 }}>已注册（正常渲染）</span>
+      <Icon name="never-registered-anywhere" size={24} />
+      <span style={{ fontSize: 13 }}>未注册（渲染空容器，不抛错、不崩页）</span>
+    </div>
+  ),
+  name: '未注册 name 边界（空容器兜底）',
+  parameters: {
+    docs: {
+      description: {
+        story: 'name 未命中注册表时 Icon 渲染空 span 容器（inner = null），不抛错也不崩页 —— 上游无需为动态 name（如后端下发的图标名）做存在性守卫。',
+      },
+    },
+  },
+};
+
+/**
+ * i18n 主题图标（locale / messages）
+ */
+export const I18nThemeIcons: Story = {
+  render: () => (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+      <div style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
+        <Icon name="eas-moon" size={22} locale="zh-CN" />
+        <Icon name="eas-sun" size={22} locale="zh-CN" />
+        <Icon name="eas-system" size={22} locale="zh-CN" />
+        <span style={{ fontSize: 13 }}>zh-CN（aria-label / title 来自内置中文文案）</span>
+      </div>
+      <div style={{ display: 'flex', gap: 24, alignItems: 'center' }}>
+        <Icon name="eas-moon" size={22} locale="en-US" />
+        <Icon name="eas-sun" size={22} locale="en-US" />
+        <Icon name="eas-system" size={22} locale="en-US" />
+        <span style={{ fontSize: 13 }}>en-US（hover 查看 title 差异）</span>
+      </div>
+    </div>
+  ),
+  name: 'i18n 主题图标（locale / messages）',
+  parameters: {
+    docs: {
+      description: {
+        story:
+          '主题图标（eas-moon / eas-sun / eas-system）经 registerI18nIcon 注册，携带 locale / messages 时组件内部通过 useComponentMessage 解析 aria-label 与 <title> 文案；同名时 i18n 注册表优先于普通注册表。',
       },
     },
   },
