@@ -84,7 +84,9 @@ const Alert = React.forwardRef<HTMLDivElement, AlertProps>(
         className={cn(eunAlertVariants({ variant }), className)} // Apply EUN's specific styles for success, warning, info
         {...props}
       >
-        {IconToRender && <div className="flex-shrink-0 self-center">{IconToRender}</div>}
+        {/* icon 容器 flex 化：内部 Icon 的 inline-flex span 作为 flex item 渲染，
+            消除 inline 基线空隙（否则 svg 在容器内偏上，视觉不居中） */}
+        {IconToRender && <div className="flex flex-shrink-0 items-center self-center">{IconToRender}</div>}
         <div className="flex-grow">
           {children} {/* AlertTitle and AlertDescription will be passed here */}
         </div>
