@@ -173,9 +173,9 @@ import { Alert } from '@easbot/ui';
 
 ### 内置文案域
 
-内置文案表覆盖 **21** 个组件域：
+内置文案表覆盖 **22** 个组件域：
 
-`alert` · `breadcrumb` · `button` · `carousel` · `command` · `date` · `dialog` · `drawer` · `edit` · `file` · `icon` · `locale` · `pagination` · `select` · `sheet` · `sidebar` · `table` · `theme` · `toast` · `tree` · `typography`
+`alert` · `breadcrumb` · `button` · `carousel` · `command` · `cron` · `date` · `dialog` · `drawer` · `edit` · `file` · `icon` · `locale` · `pagination` · `select` · `sheet` · `sidebar` · `table` · `theme` · `toast` · `tree` · `typography`
 
 > 完整文案表见 `src/utils/component-messages.ts`。
 

@@ -2,7 +2,7 @@
 
 # @easbot/ui — React Component Library
 
-> A React component library built on **Radix UI** + **Tailwind CSS v4**, with 56 ready-to-use accessible components.
+> A React component library built on **Radix UI** + **Tailwind CSS v4**, with 57 ready-to-use accessible components.
 
 ## Version
 
@@ -14,7 +14,7 @@ v0.3.37
 
 **Highlights**:
 
-- **56 components** — covering forms, overlays, navigation, and data display
+- **57 components** — covering forms, overlays, navigation, and data display
 - **Accessibility first** — all built on Radix UI primitives with ARIA semantics and keyboard navigation
 - **Zero-config styling** — Tailwind is fully compiled at build time; consumers just `import` the CSS
 - **Dual-format output** — ESM + CJS + TypeScript declarations
@@ -72,13 +72,13 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
 }
 ```
 
-## Component List (56)
+## Component List (57)
 
 Component implementations live in `src/ui/<component>/`, each with its implementation file + `index.ts` barrel.
 
 | Category      | Components                                                                                                                                                                                                                                                |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Forms**     | `Button` `Checkbox` `Combobox` `Edit` `Form` `Input` `InputOtp` `Label` `RadioGroup` `Select` `Slider` `Switch` `Textarea` `Toggle` `ToggleGroup`                                                                                                         |
+| **Forms**     | `Button` `Checkbox` `Combobox` `Cron` `Edit` `Form` `Input` `InputOtp` `Label` `RadioGroup` `Select` `Slider` `Switch` `Textarea` `Toggle` `ToggleGroup`                                                                                                  |
 | **Overlays**  | `AlertDialog` `Command` `ContextMenu` `Dialog` `Drawer` `DropdownMenu` `HoverCard` `Menubar` `NavigationMenu` `Popover` `Sheet` `Toast` `Tooltip`                                                                                                         |
 | **Display**   | `Accordion` `Alert` `AspectRatio` `Avatar` `Badge` `Breadcrumb` `Calendar` `Card` `Carousel` `Chart` `Collapsible` `Date` `Icon` `Pagination` `Progress` `ScrollArea` `Separator` `Sidebar` `Skeleton` `Spinner` `Table` `Tabs` `Tag` `Tree` `Typography` |
 | **Input**     | `File`                                                                                                                                                                                                                                                    |
@@ -87,7 +87,7 @@ Component implementations live in `src/ui/<component>/`, each with its implement
 | **Hooks**     | `useToast` `useTheme`                                                                                                                                                                                                                                     |
 | **Providers** | `LocaleProvider` `NotifyProvider` `ThemeProvider`                                                                                                                                                                                                         |
 
-> The table groups **consumer-visible component families**; `src/ui/` contains **56** component
+> The table groups **consumer-visible component families**; `src/ui/` contains **57** component
 > directories in total — several of which export multiple sub-components (e.g. the `Dialog`,
 > `Table`, and `Date` families).
 > `ThemeToggle` / `LocaleToggle` are ready-made application-level components (outside `src/ui/`)
@@ -581,7 +581,7 @@ Aimed at developers **using** the library, as opposed to `spec/` (aimed at devel
 .
 ├── src/
 │   ├── index.ts              # public API entry (the only tsup build input)
-│   ├── ui/                   # public component layer (56 component directories)
+│   ├── ui/                   # public component layer (57 component directories)
 │   │   └── <component>/      # implementation + __tests__/ + index.ts
 │   ├── components/           # application-level components (ThemeToggle / LocaleToggle)
 │   ├── design-system/        # design-system layer (48 base components + providers + hooks)

@@ -152,6 +152,7 @@ export const alertMessages = {
 | -------------------- | ---------------------------------------------- |
 | `alertMessages`      | `alert` / `alert-dialog`                       |
 | `buttonMessages`     | `button`                                       |
+| `cronMessages`       | `cron`（CronPicker）                           |
 | `dateMessages`       | `date` 系（picker / range / time）             |
 | `fileMessages`       | `file` 系（InputFile / InputImage / 上传下载） |
 | `paginationMessages` | `pagination`                                   |
@@ -172,13 +173,13 @@ export const alertMessages = {
 | `themeMessages`      | `theme`（mode-toggle）                         |
 | `localeMessages`     | `locale`（语言显示名，可被消费方覆盖）         |
 
-> 📌 **合计 21 个文案域** —— 与 `ComponentMessageDomain` 联合类型的 21 个成员**一一对应**。
+> 📌 **合计 22 个文案域** —— 与 `ComponentMessageDomain` 联合类型的 22 个成员**一一对应**。
 >
 > | #   | 检查项                                  | 命令                                                | 期望        |
 > | --- | --------------------------------------- | --------------------------------------------------- | ----------- |
-> | 1   | 文案域数量                              | `pnpm probe baseline`（输出「文案域数」）           | **21**      |
-> | 2   | `ComponentMessageDomain` 联合类型成员数 | 同上（类型定义与聚合表**必须**同步增删）            | **21**      |
-> | 3   | `componentMessages` 聚合表覆盖全部域    | 人工核对（缺域 → `useComponentMessage` 取不到文案） | **21 / 21** |
+> | 1   | 文案域数量                              | `pnpm probe baseline`（输出「文案域数」）           | **22**      |
+> | 2   | `ComponentMessageDomain` 联合类型成员数 | 同上（类型定义与聚合表**必须**同步增删）            | **22**      |
+> | 3   | `componentMessages` 聚合表覆盖全部域    | 人工核对（缺域 → `useComponentMessage` 取不到文案） | **22 / 22** |
 
 > 📌 **不建空表**：没有用户可见文案的组件**不占用文案域**
 > （如 `card` / `form` 仅有纯布局与 `children`，无内置文案）——

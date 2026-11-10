@@ -44,7 +44,7 @@ related:
 
 ```
 src/
-├── ui/                 # 公开组件层（56 个组件目录）—— 对外 API 的实现
+├── ui/                 # 公开组件层（57 个组件目录）—— 对外 API 的实现
 ├── design-system/      # 基础实现层（46 个组件 + Provider + hooks + lib）
 ├── models/             # 数据契约层（Zod Schema，5 文件 / 13 个 schema）
 ├── utils/              # 通用工具层
@@ -99,7 +99,7 @@ src/
 
 | 文档                                               | 用途                                                                                                                                           | 唯一真值源 / 核验                            |
 | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| [`component-standard.md`](./component-standard.md) | **组件开发规范**：目录 / 命名 / 导出 / `forwardRef` / props / `cva` / `cn()` / 图标库 / barrel（**12 项维度**）                                | `src/ui/<component>/` 56 个目录的真实结构    |
+| [`component-standard.md`](./component-standard.md) | **组件开发规范**：目录 / 命名 / 导出 / `forwardRef` / props / `cva` / `cn()` / 图标库 / barrel（**12 项维度**）                                | `src/ui/<component>/` 57 个目录的真实结构    |
 | [`css-standard.md`](./css-standard.md)             | **样式与主题规范**：构建链路 / `src/theme/` 目录布局 / CSS 变量命名 / 主题双文件 / `@theme inline` / `dark` 变体 / 层叠层顺序（**17 项维度**） | `src/theme/styles.css` + `src/theme/themes/` |
 
 ### 2. 架构与契约
@@ -329,7 +329,7 @@ pnpm check:spec   # a11y / component-api / react-performance / css⑮⑯⑰ —�
 
 | 维度                                               | 现状                                                                                                                    | 详情                                 |
 | -------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------ |
-| 公开组件目录（`src/ui/`）                          | **56**                                                                                                                  | `architecture-standard.md` §M+1      |
+| 公开组件目录（`src/ui/`）                          | **57**                                                                                                                  | `architecture-standard.md` §M+1      |
 | 基础实现组件（`src/design-system/components/ui/`） | **46**                                                                                                                  | `architecture-standard.md` §M+1      |
 | 测试文件（`src/**/*.{test.ts,test.tsx}`）          | **123**                                                                                                                 | `testing-guidelines.md` §M+1         |
 | Story 文件（`src/**/*.stories.tsx`）               | **79**                                                                                                                  | `storybook-standard.md` §M+1         |
@@ -338,8 +338,8 @@ pnpm check:spec   # a11y / component-api / react-performance / css⑮⑯⑰ —�
 | 主题变量 light/dark                                | 706 / 706，**集合完全一致**                                                                                             | `css-standard.md` §M+1               |
 | `jest.*` 命中                                      | **0**（已全量迁移 `vi.*`，G6 已消除）                                                                                   | `testing-guidelines.md` §M+1         |
 | TS1484（类型导入未显式标记）命中                   | **0**（已全量修复）                                                                                                     | `code-quality.md` §M+1               |
-| 组件文案域数（`ComponentMessageDomain`）           | **21**（+ 1 个聚合表 `componentMessages`）                                                                              | `i18n-standard.md` §5.1              |
-| 内置文案表数（`src/utils/component-messages.ts`）  | **21**（每表 zh-CN + en-US 双语）                                                                                       | `i18n-standard.md` §5.1              |
+| 组件文案域数（`ComponentMessageDomain`）           | **22**（+ 1 个聚合表 `componentMessages`）                                                                              | `i18n-standard.md` §5.1              |
+| 内置文案表数（`src/utils/component-messages.ts`）  | **22**（每表 zh-CN + en-US 双语）                                                                                       | `i18n-standard.md` §5.1              |
 | i18n 扫描违规数（`pnpm check:i18n`）               | **0**（维度①③④⑤⑥ 全通过）                                                                                               | `i18n-standard.md` §7                |
 | **React 版本**                                     | peer `^19.0.0` / 实测 **19.3.1**                                                                                        | `architecture-standard.md` §1.1      |
 | `React.memo` 命中                                  | **7**（全在 `src/ui/table/atoms/`）                                                                                     | `react-performance-standard.md` §M+1 |
@@ -450,7 +450,7 @@ pnpm check:spec   # a11y / component-api / react-performance / css⑮⑯⑰ —�
 > 契约层的具体写法由 [`model-standard.md`](./model-standard.md) 管辖。
 >
 > ⚠️ **已从本列表移除**：「国际化（i18n）运行时机制」—— 本库**已内置**双语文案
-> （`src/utils/component-messages.ts` 共 **21** 个文案域，每域含 `zh-CN` + `en-US`），
+> （`src/utils/component-messages.ts` 共 **22** 个文案域，每域含 `zh-CN` + `en-US`），
 > 配套 [`i18n-standard.md`](./i18n-standard.md)（**10** 项扫描维度）。
 > **仍不引入**的只有外部 i18n 库（`react-i18next` / `i18next`）与全局 store 持有语言状态 ——
 > 语言由消费方通过 `LocaleProvider` / `locale` prop 注入。

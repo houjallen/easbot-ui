@@ -4,7 +4,7 @@
 > 详细信息一律索引到 [`README.md`](./README.md) / [`README.en.md`](./README.en.md) / `src/`，
 > 本文档**不重复**详细说明。
 
-> **项目定位**：`@easbot/ui` 是一个**独立的单包 React 组件库**（56 个公开组件，基于 Radix UI + Tailwind CSS v4），
+> **项目定位**：`@easbot/ui` 是一个**独立的单包 React 组件库**（57 个公开组件，基于 Radix UI + Tailwind CSS v4），
 > 不是 monorepo，不含 `packages/` / `skills/` 目录。
 >
 > **规范体系**：`spec/` 是本库的**开发宪法**（14 份文档 + 探针脚本 `spec/scripts/`），
@@ -103,14 +103,14 @@ pnpm publish:npm:win      # 发布到 npm（Windows PowerShell）
 .
 ├── src/
 │   ├── index.ts              # 公开 API 出口（tsup 唯一构建入口）
-│   ├── ui/                   # 公开组件层（56 个组件目录）
+│   ├── ui/                   # 公开组件层（57 个组件目录）
 │   │   └── <component>/      # 实现文件 + __tests__/ + index.ts
 │   ├── components/           # 应用层组件（ThemeToggle / LocaleToggle）
 │   ├── design-system/        # 设计系统层（46 个基础组件 + Provider + hooks + lib）
 │   ├── models/               # 数据契约层（Zod Schema：table / filter / data-store / axios）
 │   ├── utils/                # 通用工具层（cn / object / locale / error / validation-rule …）
 │   │   ├── ui-message.ts         # i18n 处理引擎（processUiMessage 等纯函数）
-│   │   ├── component-messages.ts # 内置文案表（21 个文案域，zh-CN + en-US）
+│   │   ├── component-messages.ts # 内置文案表（22 个文案域，zh-CN + en-US）
 │   │   └── use-component-message.ts # React 侧文案 Hook（useComponentMessage）
 │   ├── hooks/                # 通用 React Hook（useDevice / useLocale / useTheme）
 │   ├── providers/            # 上下文 Provider（LocaleProvider / ThemeProvider；NotifyProvider 在 src/ui/toast/）

@@ -1,6 +1,6 @@
 # @easbot/ui 使用文档
 
-> 基于 **Radix UI** + **Tailwind CSS v4** 的 React 组件库，**56 个组件目录**、**919 个公开导出**。
+> 基于 **Radix UI** + **Tailwind CSS v4** 的 React 组件库，**57 个组件目录**、**939 个公开导出**。
 > 全部组件自带**无障碍语义**与**内置双语文案**（zh-CN / en-US）。
 
 ---
@@ -77,22 +77,23 @@
 | [`Typography`](./components/display/typography.md)  | 标题 / 正文 / 链接 / 表格 / 代码块 | 排版       |
 | [`Tag`](./components/display/tag.md)                | 7 种 variant / 3 种 size / 可关闭  | 标签       |
 
-### 数据录入（12）
+### 数据录入（13）
 
-| 组件                                                     | 用途                                | 文档         |
-| -------------------------------------------------------- | ----------------------------------- | ------------ |
-| [`Accordion`](./components/data-entry/accordion.md)      | 可折叠内容分组                      | 手风琴       |
-| [`Collapsible`](./components/data-entry/collapsible.md)  | 单个可折叠区块                      | 折叠面板     |
-| [`AspectRatio`](./components/data-entry/aspect-ratio.md) | 固定宽高比约束                      | 宽高比容器   |
-| [`Breadcrumb`](./components/data-entry/breadcrumb.md)    | 层级路径导航                        | 面包屑       |
-| [`Calendar`](./components/data-entry/calendar.md)        | 基于 react-day-picker               | 日历         |
-| [`Carousel`](./components/data-entry/carousel.md)        | 基于 embla-carousel                 | 轮播         |
-| [`Chart`](./components/data-entry/chart.md)              | 基于 recharts 的图表容器            | 图表容器     |
-| [`Date`](./components/data-entry/date.md)                | 7 个输入组件 + 12 个视图 + 工具函数 | 日期时间选择 |
-| [`Edit`](./components/data-entry/edit.md)                | 枚举 / 列表 / 对象三种编辑器        | 数据编辑器   |
-| [`File`](./components/data-entry/file.md)                | 拖拽 / 列表 / 预览 / 裁剪           | 文件上传     |
-| [`Icon`](./components/data-entry/icon.md)                | name / url / class 三种模式         | 图标         |
-| [`Tree`](./components/data-entry/tree.md)                | 单选 / 多选 / 级联                  | 树形控件     |
+| 组件                                                     | 用途                                  | 文档         |
+| -------------------------------------------------------- | ------------------------------------- | ------------ |
+| [`Accordion`](./components/data-entry/accordion.md)      | 可折叠内容分组                        | 手风琴       |
+| [`Collapsible`](./components/data-entry/collapsible.md)  | 单个可折叠区块                        | 折叠面板     |
+| [`AspectRatio`](./components/data-entry/aspect-ratio.md) | 固定宽高比约束                        | 宽高比容器   |
+| [`Breadcrumb`](./components/data-entry/breadcrumb.md)    | 层级路径导航                          | 面包屑       |
+| [`Calendar`](./components/data-entry/calendar.md)        | 基于 react-day-picker                 | 日历         |
+| [`Carousel`](./components/data-entry/carousel.md)        | 基于 embla-carousel                   | 轮播         |
+| [`Chart`](./components/data-entry/chart.md)              | 基于 recharts 的图表容器              | 图表容器     |
+| [`Cron`](./components/data-entry/cron.md)                | 手输 + 面板双通道 / 预设 / 分字段 Tab | cron 编辑器  |
+| [`Date`](./components/data-entry/date.md)                | 7 个输入组件 + 12 个视图 + 工具函数   | 日期时间选择 |
+| [`Edit`](./components/data-entry/edit.md)                | 枚举 / 列表 / 对象三种编辑器          | 数据编辑器   |
+| [`File`](./components/data-entry/file.md)                | 拖拽 / 列表 / 预览 / 裁剪             | 文件上传     |
+| [`Icon`](./components/data-entry/icon.md)                | name / url / class 三种模式           | 图标         |
+| [`Tree`](./components/data-entry/tree.md)                | 单选 / 多选 / 级联                    | 树形控件     |
 
 ### 导航布局（3）
 
