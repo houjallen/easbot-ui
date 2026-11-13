@@ -41,6 +41,10 @@ import { Toggle } from '@easbot/ui';
 | `default`（默认） | 透明背景，hover 时显示 muted 背景          |
 | `outline`         | 带边框的轮廓样式，hover 时显示 accent 背景 |
 
+> 📌 两个变体都**不写** `bg-transparent` —— `<button>` 的透明背景已由 Tailwind preflight 提供；
+> 显式再写一次会被消费方的**未分层** CSS 产物跨层压制（CSS Cascade 5），盖掉选中态底色。
+> 详见 [`spec/css-standard.md`](../../spec/css-standard.md) §3.6。
+
 ### size
 
 | 取值              | 说明                               |
@@ -64,6 +68,7 @@ import { Toggle } from '@easbot/ui';
 - **`src/ui` 层是纯 re-export**：`Toggle` 直接等于设计系统层的 `Toggle`，`variant` / `size` 来自 `src/design-system/components/ui/toggle.tsx` 的 `toggleVariants`。
 - **无自有 Props 接口**：`ToggleProps` 是 `React.ComponentProps<typeof Toggle>` 的类型别名，不额外扩展属性。
 - **按下态使用 `data-[state=on]`**：`pressed` 为真时附加 `bg-accent text-accent-foreground`。
+- **选中态底色不得被裸 `bg-transparent` 压制**：两个变体均不含 `bg-transparent`（透明背景交给 preflight），否则消费方未分层 CSS 会盖掉 `bg-accent`。详见 [`spec/css-standard.md`](../../spec/css-standard.md) §3.6。
 - **尺寸类由 `cva` 直接生成**，与 `Button` 的尺寸令牌系统（`src/ui/button/size-tokens.ts`）**不是同一套**。
 
 ## 导出

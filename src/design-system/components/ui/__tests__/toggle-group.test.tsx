@@ -58,7 +58,10 @@ describe('ToggleGroup 组件', () => {
       );
 
       const item = screen.getByRole('radio', { name: '加粗' });
-      expect(item).toHaveClass('bg-transparent');
+      // 📌 默认态**不写** `bg-transparent` —— 透明背景交给 Tailwind preflight，
+      //    显式再写会被消费方的未分层 CSS 跨层压制，盖掉选中态底色。
+      //    详见 `spec/css-standard.md` §3.6。
+      expect(item).not.toHaveClass('bg-transparent');
       expect(item).toHaveClass('h-9');
       expect(item).toHaveClass('px-2');
     });
@@ -354,7 +357,8 @@ describe('ToggleGroup 组件', () => {
 
       const item = screen.getByRole('radio', { name: '加粗' });
       expect(item).toHaveClass('h-9');
-      expect(item).toHaveClass('bg-transparent');
+      // 📌 cva 默认值不含 `bg-transparent`（透明背景交给 preflight，详见 §3.6）
+      expect(item).not.toHaveClass('bg-transparent');
     });
 
     it('应该允许渲染没有 children 的切换组', () => {

@@ -29,7 +29,11 @@ describe('Toggle 组件', () => {
       render(<Toggle>切换</Toggle>);
 
       const toggle = screen.getByRole('button', { name: '切换' });
-      expect(toggle).toHaveClass('bg-transparent');
+      // 📌 默认态**不写** `bg-transparent` —— Tailwind preflight 已给 `<button>`
+      //    默认 `background-color: transparent`；显式再写一次会被消费方的
+      //    **未分层** CSS 跨层压制（CSS Cascade 5），盖掉 `data-[state=on]:bg-accent`
+      //    → 选中态底色消失。详见 `spec/css-standard.md` §3.6。
+      expect(toggle).not.toHaveClass('bg-transparent');
       expect(toggle).toHaveClass('h-9');
       expect(toggle).toHaveClass('min-w-9');
       expect(toggle).toHaveClass('px-2');
@@ -41,7 +45,8 @@ describe('Toggle 组件', () => {
       const toggle = screen.getByRole('button', { name: '轮廓' });
       expect(toggle).toHaveClass('border');
       expect(toggle).toHaveClass('border-input');
-      expect(toggle).toHaveClass('bg-transparent');
+      // 📌 outline 变体同样**不写** `bg-transparent`（同上）
+      expect(toggle).not.toHaveClass('bg-transparent');
       expect(toggle).toHaveClass('shadow-xs');
     });
 
@@ -198,6 +203,17 @@ describe('Toggle 组件', () => {
       const toggle = screen.getByRole('button', { name: '空切换' });
       expect(toggle).toBeInTheDocument();
       expect(toggle).toHaveAttribute('data-state', 'off');
+    });
+
+    it('选中态必须保留 bg-accent 底色（不得被 bg-transparent 压制）', () => {
+      render(<Toggle pressed>切换</Toggle>);
+
+      const toggle = screen.getByRole('button', { name: '切换' });
+      // 📌 选中态底色靠 `data-[state=on]:bg-accent`；
+      //    若同时写裸 `bg-transparent`，消费方的**未分层** CSS 产物会跨层压制它
+      //    （CSS Cascade 5：unlayered 优先级高于所有具名 layer）→ 底色消失。
+      expect(toggle).toHaveClass('data-[state=on]:bg-accent');
+      expect(toggle).not.toHaveClass('bg-transparent');
     });
 
     it('应该在受控模式下保持外部传入的状态', () => {

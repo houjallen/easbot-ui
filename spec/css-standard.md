@@ -794,6 +794,50 @@ theme  <  base  <  components  <  utilities
 > | `border-width` 计算值是 `0px` 但类名里有 `border`                  | 检查是否有更高优先级的规则设了 `border-width:0` |
 > | `border-color` 计算值是 `rgb(228,228,231)`（正常）但**看不到边框** | 是 `border-width` 问题，**不是**颜色问题        |
 
+### 3.6 ⛔ 坑五：跨产物层叠 —— 消费方的**未分层** CSS 会压制本库产物
+
+> 📌 **真值源**：[`src/design-system/components/ui/toggle.tsx`](../src/design-system/components/ui/toggle.tsx) 的 JSDoc。
+
+本库的 `dist/styles.css` 全部内容位于 **具名 `@layer`** 内（`theme` / `base` / `utilities`）。
+但**消费方**的样式产物**未必分层**（Tailwind v3 产物、全局 reset、手写 CSS 都可能是未分层的）。
+
+**CSS Cascade 5（CSS Cascading and Inheritance Level 5）** 规定：
+
+> **未分层**（unlayered）样式声明的优先级**高于所有具名 layer**，
+> 与**特异性无关**。
+
+因此，**消费方未分层的同名类**会**跨层压制**本库已分层的同类规则：
+
+| 消费方未分层 CSS        | 本库已分层规则                  | 结果                                |
+| ----------------------- | ------------------------------- | ----------------------------------- |
+| `.bg-transparent { … }` | `.data-\[state=on\]\:bg-accent` | 消费方胜出 → **组件选中态底色消失** |
+
+**⛔ 硬约束**：
+
+> 组件的**状态底色**（`data-[state=on]:bg-accent` 等）**不得**与裸 `bg-transparent`
+> **同时出现**在同一个元素上。
+
+**理由**：`<button>` 的透明背景已由 Tailwind **preflight** 提供
+（`background-color: transparent`，位于 `base` 层），
+显式再写 `bg-transparent` 属于**冗余**，却引入了被跨层压制的风险。
+
+```tsx
+// ❌ 违规 —— 选中态底色会被消费方的未分层 .bg-transparent 压制
+'bg-transparent data-[state=on]:bg-accent';
+
+// ✅ 正例 —— 透明背景交给 preflight，选中态底色由状态类独占
+'data-[state=on]:bg-accent';
+```
+
+> 📌 **实测基线（2026-11-13，浏览器验证）**：
+>
+> | 场景                                 | `background-color` 计算值 |
+> | ------------------------------------ | ------------------------- |
+> | 同层：`bg-transparent` + 状态类      | `rgb(244, 244, 245)` ✅   |
+> | 同层：仅状态类                       | `rgb(244, 244, 245)` ✅   |
+> | **未分层 CSS** + `bg-transparent`    | `rgba(0, 0, 0, 0)` ❌     |
+> | **未分层 CSS** + 无 `bg-transparent` | `rgb(244, 244, 245)` ✅   |
+
 ---
 
 ## 4. 样式写法规则
