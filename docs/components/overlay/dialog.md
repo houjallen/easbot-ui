@@ -98,7 +98,7 @@ const [open, setOpen] = useState(false);
 - 点击遮罩层（`onPointerDownOutside`）或点击内容区外部（`onInteractOutside`）默认关闭，可通过对应回调拦截。
 - 右上角关闭按钮是内容区内的原生 `<button>`，内含 `<span class="sr-only">` 提供读屏可读名称（内置文案「关闭」/ `Close`），图标本身为纯装饰。
 - 最大化按钮是原生 `<button type="button">`，带 `aria-label`（内置文案「最大化」/「还原」/ `Maximize` / `Restore`）与 `sr-only` 文本，图标为纯装饰。
-- 焦点样式使用 `focus-visible:ring-2`，仅键盘可见焦点才显示。
+- 焦点样式使用 `focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring/70 focus-visible:outline-offset-2`（`outline` 绘制在元素**之外**，与「选中态」描边可区分），仅键盘可见焦点才显示。
 
 ## 注意事项
 
@@ -106,6 +106,7 @@ const [open, setOpen] = useState(false);
 - **`DialogContent` 与 `EunDialogContent` 是同一个组件**：源码里 `EunDialogContent` 被 `export { ... EunDialogContent as DialogContent ... }` 重命名导出，因此两个名字都可从包根 import（`EunDialogContentProps` / `DialogContentProps` 同样是同一个类型的两个别名）。
 - **`DialogContent` 默认带关闭按钮**：设计系统层在内容区右上角渲染关闭按钮，消费方无需自行添加；如需隐藏请覆盖 `className`。
 - **`maximizable` 只在 `EunDialogContent` 上生效**：传入 `maximizable` 后会在内容区右上角追加一个最大化 / 还原按钮（位于关闭按钮左侧），最大化时通过 `!max-w-none !w-full !h-full !top-0 !left-0 !translate-x-0 !translate-y-0 fixed inset-0` 覆盖布局类。
+- **最大化按钮渲染在 `children` 之后**：Radix `FocusScope` 在浮层打开时自动聚焦容器内**第一个**可聚焦元素；若最大化按钮排在 `children` 之前，它会抢走初始焦点 → 浮层一打开就显示焦点圈（看起来像「已选中」）。
 - **最大化状态是组件内部状态**：切换后 `className` 会被组件的 `maximized` 类覆盖在前、`className` 在后（`cn` 末位优先），因此消费方自定义类名优先级最高。
 - **关闭按钮文案走内置文案表**：`dialog` 文案域提供 zh-CN「关闭」/ en-US `Close`（键名 `closeAriaLabel`），可用 `locale` / `messages` 覆盖。
 - **层级由主题变量控制**：内容用 `--eas-z-index-dialog`（1400），遮罩用 `--eas-z-index-dialog-overlay`（1300）。

@@ -10,7 +10,7 @@
 import { cn } from '../../utils/classnames';
 import { useComponentMessage } from '../../utils/use-component-message';
 import type { UiMessageProps } from '../../utils/ui-message';
-import { overlayCloseButtonClass } from '../../design-system/components/ui/overlay-surface';
+import { overlayMaximizeButtonClass } from '../../design-system/components/ui/overlay-surface';
 import {
   Dialog,
   DialogClose,
@@ -49,28 +49,29 @@ export const EunDialogContent = React.forwardRef<HTMLDivElement, EunDialogConten
       {...props}
       className={cn(maximized ? '!max-w-none !w-full !h-full !top-0 !left-0 !translate-x-0 !translate-y-0 fixed inset-0 m-0 rounded-none' : '', className)}
     >
-      {/* 右上角最大化/还原按钮，仅在 maximizable 时显示 —— 规格复用关闭按钮基线，仅位置错开 right-12 */}
+      {children}
+      {/* 📌 最大化/还原按钮渲染在 `children` **之后** ——
+          Radix `FocusScope` 在浮层打开时自动聚焦容器内**第一个**可聚焦元素；
+          若本按钮排在 `children` 之前，它会抢走初始焦点 → 浮层一打开就显示焦点圈，
+          看起来像「已选中」（用户反馈的焦点歧义缺陷）。
+          关闭按钮由 `DsDialogContent` 渲染在更后面（同样不抢初始焦点）。 */}
       {maximizable && (
         <button
           type="button"
           aria-label={toggleLabel}
           // 📌 与关闭按钮（overlayCloseButtonClass）像素级一致：同盒子尺寸 size-6、
-          //    同 opacity 基线 70→100、同 ring 焦点态（ring-offset-2 绘制在元素之外，
-          //    避免「ring 紧贴边缘被误读为选中态」）；twMerge 把 right-4 覆盖为 right-12
-          //    （关闭按钮与最大化按钮之间留 8px 间距）。
-          // 📌 该按钮是 Dialog 内首个可聚焦元素，Radix 打开时会自动聚焦 ——
-          //    焦点态用 `focus-visible:`（基线类已如此），避免「打开即选中态」。
+          //    同 ghost 外观（无边框 / 无静态背景）、同 opacity 基线 70→100；
+          //    焦点指示用 outline（绘制在元素之外）而非 ring（紧贴边缘会被误读为描边）。
           // 📌 **不得**写内联 `style={{ cursor: 'pointer' }}` ——
           //    内联样式优先级最高，会**覆盖**禁用态的 `disabled:cursor-not-allowed`，
           //    禁用时仍显示可点击的箭头。指针样式由 `prefix.css` 的全局规则统一处理。
-          className={cn(overlayCloseButtonClass, 'right-12')}
+          className={overlayMaximizeButtonClass}
           onClick={() => setMaximized((m) => !m)}
         >
           {maximized ? <Minimize /> : <Maximize />}
           <span className="sr-only">{toggleLabel}</span>
         </button>
       )}
-      {children}
     </DsDialogContent>
   );
 });
