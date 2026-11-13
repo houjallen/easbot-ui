@@ -179,7 +179,8 @@ iconfontClassNames.map((name) => <Icon key={name} type="class" clazzName={`iconf
 - `class` 模式渲染 `<i>` 并**强制注入 `aria-hidden="true"`** —— 图标字体图标永远对读屏隐藏；如需可访问名称，请在外层元素上写 `aria-label` 或包裹文本。
 - `variant` 只改**外层 `<span>` 的文字色**，通过 `currentColor` 传递给内部 SVG，因此变体配色同时影响描边与填充。
 - `IconButton` 渲染为原生 `<button type="button">`，天然键盘可达；`disabled` 时使用原生 `disabled` 属性并附加 `cursor-not-allowed opacity-50`（**不**用 `pointer-events-none` —— 那会让元素对鼠标完全透明，浏览器命中下层元素，`cursor: not-allowed` 将永不生效）。
-- `IconButton` 的焦点指示使用 `outline-none focus-visible:outline-2 focus-visible:outline-ring/70 focus-visible:outline-offset-2` —— 仅键盘导航时显示，且用 `outline`（绘制在元素之外）而非 `ring`（紧贴边缘会被误读为选中态）。
+- `IconButton` 的焦点指示使用 `outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring/70 focus-visible:outline-offset-2` —— 仅键盘导航时显示，且用 `outline`（绘制在元素之外）而非 `ring`（紧贴边缘会被误读为选中态）。
+- `focus-visible:outline-solid` 是**必需**的兜底：Tailwind v4 的 `focus-visible:outline-2` 只设 `outline-width`，`outline-style` 取自变量 `--tw-outline-style`；`outline-none` 会把该变量置为 `none` → 焦点圈**完全不可见**（违反 WCAG 2.4.7）。详见 [`spec/css-standard.md`](../../../spec/css-standard.md) §4.7。
 - `IconButton` 传 `icon` 为**字符串**时，图标尺寸自动取 `size * 0.6`（数字 `size` 时）；传 React 节点时**完全由调用方决定尺寸**。
 
 ## 注意事项

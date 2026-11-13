@@ -112,6 +112,16 @@ describe('IconButton', () => {
       expect(button).not.toHaveClass('focus-visible:outline-ring');
     });
 
+    it('必须声明 focus-visible:outline-solid，否则焦点圈不可见', () => {
+      render(<IconButton aria-label="设置" icon="settings" />);
+      const button = screen.getByRole('button', { name: '设置' });
+      // 📌 Tailwind v4 的 `focus-visible:outline-2` 只设 `outline-width`，
+      //    `outline-style` 取自变量 `--tw-outline-style`；`outline-none` 会把该变量
+      //    置为 `none` → 计算值 `outline-style: none` → **焦点圈完全不可见**
+      //    （违反 WCAG 2.4.7）。必须由 `outline-solid` 兜底。
+      expect(button).toHaveClass('focus-visible:outline-solid');
+    });
+
     it('焦点指示与元素之间应留白（outline-offset）', () => {
       render(<IconButton aria-label="设置" icon="settings" />);
       const button = screen.getByRole('button', { name: '设置' });

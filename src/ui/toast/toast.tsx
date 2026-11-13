@@ -192,7 +192,12 @@ const ToastAction = React.forwardRef<React.ComponentRef<typeof ToastPrimitive.Ac
       // 📌 焦点指示用 `outline`（绘制在元素**之外**）而非 `ring`（紧贴边缘）——
       //    `ring` 紧贴元素边缘时视觉等同描边，会被误读为「选中态」。
       //    详见 `ui/icon/icon-button.tsx` 的「焦点态约定」。
-      'inline-flex h-8 shrink-0 items-center justify-center rounded-md bg-transparent px-3 font-medium text-sm transition-colors hover:bg-secondary focus:outline-none focus-visible:outline-2 focus-visible:outline-ring/70 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 group-[.destructive]:focus-visible:outline-destructive group-[.destructive]:hover:bg-destructive group-[.destructive]:hover:text-destructive-foreground',
+      // ⚠️ **必须同时写 `focus-visible:outline-solid`** —— Tailwind v4 的
+      //    `focus-visible:outline-2` 只设宽度，`outline-style` 取自变量
+      //    `--tw-outline-style`；`focus:outline-none` 会把该变量置为 `none`
+      //    → **焦点圈完全不可见**（违反 WCAG 2.4.7）。
+      //    详见 `spec/css-standard.md` §4.7「焦点态约定」。
+      'inline-flex h-8 shrink-0 items-center justify-center rounded-md bg-transparent px-3 font-medium text-sm transition-colors hover:bg-secondary focus:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring/70 focus-visible:outline-offset-2 disabled:cursor-not-allowed disabled:opacity-50 group-[.destructive]:focus-visible:outline-destructive group-[.destructive]:hover:bg-destructive group-[.destructive]:hover:text-destructive-foreground',
       className,
     )}
     {...props}

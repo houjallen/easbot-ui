@@ -66,7 +66,12 @@ export const Tag = React.forwardRef<HTMLSpanElement, TagProps>(
             //    `ring` 在小圆点上与 `border-radius` 完全重合，视觉上就是一圈「描边」，
             //    会被误读为「选中态」。详见 `ui/icon/icon-button.tsx` 的「焦点态约定」。
             // 📌 `hover:bg-accent` 走主题令牌，替代硬编码的 `hover:bg-gray-200`（不随暗色主题变化）。
-            className="ml-1 rounded-full p-0.5 hover:bg-accent focus:outline-none focus-visible:outline-2 focus-visible:outline-ring/70 focus-visible:outline-offset-2"
+            // ⚠️ **必须同时写 `focus-visible:outline-solid`** —— Tailwind v4 的
+            //    `focus-visible:outline-2` 只设宽度，`outline-style` 取自变量
+            //    `--tw-outline-style`；`focus:outline-none` 会把该变量置为 `none`
+            //    → **焦点圈完全不可见**（违反 WCAG 2.4.7）。
+            //    详见 `spec/css-standard.md` §4.7「焦点态约定」。
+            className="ml-1 rounded-full p-0.5 hover:bg-accent focus:outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring/70 focus-visible:outline-offset-2"
             aria-label={t('closeAriaLabel')}
             tabIndex={0}
             onClick={onClose}

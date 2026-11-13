@@ -54,8 +54,15 @@ export interface IconButtonProps extends Omit<React.ButtonHTMLAttributes<HTMLBut
  * 📌 与全库 design-system 组件保持一致（见 `design-system/components/ui/button.tsx`）：
  * - `outline-none` —— 移除浏览器默认焦点框；
  * - `focus-visible:*` —— 仅**键盘**导航时显示焦点指示（鼠标点击不显示）；
- * - `focus-visible:outline-2 focus-visible:outline-ring/70 focus-visible:outline-offset-2`
+ * - `focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring/70 focus-visible:outline-offset-2`
  *   —— 用 **`outline`** 而非 `ring` 表达焦点。
+ *
+ * ⚠️ **必须同时写 `focus-visible:outline-solid`** —— Tailwind v4 的
+ *    `focus-visible:outline-2` **只设 `outline-width`**，`outline-style` 取自
+ *    变量 `--tw-outline-style`；而 `outline-none` 会把该变量置为 `none`
+ *    （`outline-style: none`）→ **焦点圈完全不可见**（违反 WCAG 2.4.7）。
+ *    `outline-solid` 显式把变量与 `outline-style` 一并置回 `solid`，二者同源、必然一致。
+ *    详见 `spec/css-standard.md` §4.7「焦点态约定」。
  *
  * ⚠️ **为什么不用 `ring`** ——
  *    `ring` 会**紧贴元素边缘绘制**，在圆形按钮上它与 `border-radius` 完全重合，
@@ -84,7 +91,9 @@ export const IconButton = React.forwardRef<HTMLButtonElement, IconButtonProps>(
           'disabled:hover:bg-transparent disabled:hover:text-current',
           // 📌 焦点指示 —— 用 `outline`（绘制在元素**之外**）而非 `ring`（紧贴边缘）。
           //    圆形按钮上 `ring` 会与 `border-radius` 重合成一圈「描边」，被误读为选中态。
-          'outline-none focus-visible:outline-2 focus-visible:outline-ring/70 focus-visible:outline-offset-2',
+          // ⚠️ `outline-solid` 是**必需**的兜底 —— 否则 `--tw-outline-style` 被
+          //    `outline-none` 置为 `none` → 焦点圈完全不可见（WCAG 2.4.7）。
+          'outline-none focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring/70 focus-visible:outline-offset-2',
           shape === 'square' ? 'rounded-[var(--radius-md)]' : 'rounded-full',
           // 📌 **禁用态用 `cursor-not-allowed` 而非 `pointer-events-none`** ——
           //    `pointer-events: none` 让元素对鼠标完全透明，浏览器解析光标时命中的是**下层元素**，

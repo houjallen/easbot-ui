@@ -86,12 +86,28 @@ export const overlayCloseButtonPositionClass = 'absolute top-4 right-4';
  * 📌 **内边距 `p-0`** —— 图标在 24px 方框内**居中**，
  *    不额外留白，避免「内边距过大导致按钮看起来偏大」。
  *
+ * 📌 **无边框、无静态背景**（ghost 风格）—— 与全库图标按钮约定一致
+ *    （`IconButton` / `CloseButton` / `Button variant="ghost"`）。
+ *    边框会让 24px 方框内的图标显得被「框住」，且与 focus 指示混淆。
+ *
+ * 📌 **焦点指示用 `outline` 而非 `ring`**（2026-11-13 修正）——
+ *    `ring` 紧贴元素边缘绘制，叠加 `ring-offset` 后空隙又被元素自身背景切割，
+ *    视觉上仍是「一圈描边」→ 与「选中态」产生歧义（用户反馈的焦点歧义缺陷）。
+ *    `outline` 绘制在**元素之外**且自带 `outline-offset`，天然与元素分离。
+ *    详见 `spec/css-standard.md` §4.7「焦点态约定」。
+ *
+ * ⚠️ **必须同时写 `focus-visible:outline-solid`** —— Tailwind v4 的
+ *    `focus-visible:outline-2` 只设 `outline-width`，`outline-style` 取自
+ *    变量 `--tw-outline-style`；而 `focus:outline-hidden` 会把该变量置为 `none`
+ *    （`outline-style: none`）→ **焦点圈完全不可见**（违反 WCAG 2.4.7）。
+ *    `outline-solid` 显式把变量与 `outline-style` 置回 `solid`，二者同源、必然一致。
+ *
  * 📌 **不写 `data-[state=open]:bg-accent`** —— 关闭按钮自身没有
  *    `data-state="open"`（那是 Trigger / Overlay 才有的状态），
  *    该规则是历史遗留且语义错误，移除以免误判为「选中态」。
  */
 export const overlayCloseButtonClass =
-  'absolute top-4 right-4 inline-flex size-6 items-center justify-center rounded-xs p-0 opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0';
+  'absolute top-4 right-4 inline-flex size-6 items-center justify-center rounded-xs border-0 bg-transparent p-0 opacity-70 ring-offset-background transition-opacity hover:opacity-100 focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring/70 disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0';
 
 /**
  * `CloseButton` 组件场景的关闭按钮类名
@@ -115,7 +131,36 @@ export const overlayCloseButtonClass =
  *    在 flex 容器中可能被压缩，故此处强制覆盖。
  */
 export const overlayCloseIconButtonClass =
-  '!rounded-xs absolute top-4 right-4 inline-flex size-6 items-center justify-center p-0 opacity-70 transition-opacity hover:opacity-100 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:pointer-events-none';
+  '!rounded-xs absolute top-4 right-4 inline-flex size-6 items-center justify-center border-0 bg-transparent p-0 opacity-70 transition-opacity hover:opacity-100 [&_svg]:size-4 [&_svg]:shrink-0 [&_svg]:pointer-events-none';
+
+/**
+ * 最大化 / 还原按钮类名（Dialog / Drawer / Sheet 的 `maximizable` 扩展）
+ *
+ * @description
+ * 与 `overlayCloseButtonClass` **像素级一致**（同 24px 方盒 / 同 ghost 外观 /
+ * 同 opacity 基线），仅位置错开到 `right-12`（与关闭按钮之间留 8px 间距）。
+ *
+ * 📌 **焦点指示用 `outline` 而非 `ring`** ——
+ *    `ring` 紧贴元素边缘绘制，与 `border-radius` 重合 → 视觉等同「描边」，
+ *    用户会误读为「选中态」（用户反馈的焦点歧义缺陷）。
+ *    `outline` 绘制在元素之外，天然与元素分离。
+ *
+ * ⚠️ **必须同时写 `focus-visible:outline-solid`** —— Tailwind v4 的
+ *    `focus-visible:outline-2` 只设 `outline-width`，`outline-style` 取自
+ *    变量 `--tw-outline-style`；`focus:outline-hidden` 会把该变量置为 `none`
+ *    → **焦点圈完全不可见**（违反 WCAG 2.4.7）。详见 `overlayCloseButtonClass` 注释。
+ *
+ * 📌 **无边框、无静态背景** —— 与全库图标按钮 ghost 约定一致；
+ *    24px 方框内的图标被边框「框住」会进一步加深「框 = 选中」的误读。
+ *
+ * ⚠️ **调用方必须把本按钮渲染在 `children` 之后** ——
+ *    Radix `FocusScope` 在浮层打开时自动聚焦容器内**第一个**可聚焦元素；
+ *    若最大化按钮排在 `children` 之前，它会抢走初始焦点，
+ *    浮层一打开就显示焦点圈（看起来像「已选中」）。
+ *    渲染顺序在 Dialog / Drawer / Sheet 三处均已按此约定实现。
+ */
+export const overlayMaximizeButtonClass =
+  'absolute top-4 right-12 inline-flex size-6 items-center justify-center rounded-xs border-0 bg-transparent p-0 opacity-70 transition-opacity hover:opacity-100 focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring/70 disabled:cursor-not-allowed disabled:opacity-50 [&_svg]:pointer-events-none [&_svg]:size-4 [&_svg]:shrink-0';
 
 /**
  * 标题区右侧留白（为右上角关闭按钮预留空间）

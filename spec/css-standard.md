@@ -951,6 +951,29 @@ default: 'border-gray-400 hover:border-gray-600 hover:bg-accent/20 active:bg-acc
 'outline-none focus-visible:outline-2 focus-visible:outline-ring/70 focus-visible:outline-offset-2';
 ```
 
+> ⚠️ **若同时用 `focus:outline-hidden` / `focus:outline-none` 压制 UA 默认焦点框**，
+> **必须补 `focus-visible:outline-solid`**（否则焦点圈**完全不可见**）：
+>
+> Tailwind v4 的 `focus-visible:outline-2` **只设 `outline-width`**，
+> `outline-style` 取自**变量** `--tw-outline-style`：
+>
+> ```css
+> .focus-visible\:outline-2:focus-visible { outline-style: var(--tw-outline-style); outline-width: 2px; }
+> .focus\:outline-hidden:focus { --tw-outline-style: none; outline-style: none; }
+> ```
+>
+> 两者叠加 → 变量为 `none` → **计算值 `outline-style: none`，焦点圈不可见**
+> （违反 WCAG 2.4.7）。`focus-visible:outline-solid` 把变量与 `outline-style`
+> 一并置回 `solid`，二者同源、必然一致。
+>
+> | 写法                                                        | 焦点圈是否可见 |
+> | ----------------------------------------------------------- | -------------- |
+> | `outline-none` + `focus-visible:outline-2`                   | ❌ 不可见      |
+> | `focus:outline-hidden` + `focus-visible:outline-2`           | ❌ 不可见      |
+> | `focus-visible:outline-2`（无任何压制类）                   | ✅ 可见        |
+> | `outline-none` + `focus-visible:outline-solid` + `outline-2` | ✅ 可见        |
+> | `focus:outline-hidden` + `focus-visible:outline-solid` + `outline-2` | ✅ 可见 |
+
 **次选写法（必须配 offset）**：
 
 ```tsx
@@ -969,6 +992,9 @@ default: 'border-gray-400 hover:border-gray-600 hover:bg-accent/20 active:bg-acc
 
 // ❌ 焦点指示裸奔 —— 违反 WCAG 2.4.7
 'rounded-md p-1 hover:bg-muted-foreground/20';
+
+// ❌ 焦点指示被变量压制 —— 计算值 outline-style: none，焦点圈完全不可见
+'focus:outline-hidden focus-visible:outline-2';
 ```
 
 > ⚠️ **存量现状**：全库有 **21 个文件**使用 `focus-visible:ring-*` 但**未配** `ring-offset`
@@ -1735,6 +1761,17 @@ rg -n "bg-card.*shadow|shadow-sm.*bg-card" -g "src/ui/icon/*.tsx" --no-heading
 
 # ④ 交互控件不得硬编码灰阶颜色
 rg -n "(border|bg)-gray-\d+" -g "src/**/*.tsx" -g "!*stories.tsx" --no-heading
+
+# ⑤ ⛔ 焦点圈不可见检查：同时用了 outline 压制类 + focus-visible:outline-<宽度>
+#    但**缺** focus-visible:outline-solid → --tw-outline-style 被置为 none → 焦点圈不可见
+Get-ChildItem src -Recurse -Include *.tsx | Where-Object {
+  $_.FullName -notmatch '__tests__' -and $_.Name -notlike '*.stories.tsx'
+} | ForEach-Object {
+  $t = Get-Content $_.FullName -Raw
+  if ($t -match 'outline-none|outline-hidden' -and $t -match 'focus-visible:outline-(1|2|4|8|\[)' -and $t -notmatch 'outline-solid') {
+    $_.FullName.Replace("$PWD\","").Replace("\","/")
+  }
+}
 ```
 
 **判定规则**：
@@ -1744,7 +1781,8 @@ rg -n "(border|bg)-gray-\d+" -g "src/**/*.tsx" -g "!*stories.tsx" --no-heading
 - ❌ 违规 2：出现 `focus-visible:ring-*` —— 焦点指示必须用 `outline`
 - ❌ 违规 3：`src/ui/icon/` 下出现「静态背景 + 阴影」组合 —— 图标按钮默认必须是 ghost
 - ❌ 违规 4：交互控件出现硬编码 `gray-<档位>` 颜色 —— 必须走主题令牌
-- ✅ 合规：四条均通过
+- ❌ 违规 5：扫描 ⑤ 有输出 —— 焦点圈**不可见**（违反 WCAG 2.4.7）
+- ✅ 合规：五条均通过
 
 **修正模式**：
 
@@ -1754,6 +1792,12 @@ rg -n "(border|bg)-gray-\d+" -g "src/**/*.tsx" -g "!*stories.tsx" --no-heading
 
 // ✅ 修正 —— focus-visible + outline（绘制在元素之外）
 'outline-none focus-visible:outline-2 focus-visible:outline-ring/70 focus-visible:outline-offset-2';
+
+// ❌ 违规 —— 焦点圈不可见（--tw-outline-style 被 outline-hidden 置为 none）
+'focus:outline-hidden focus-visible:outline-2 focus-visible:outline-ring/70';
+
+// ✅ 修正 —— 补 focus-visible:outline-solid 兜底
+'focus:outline-hidden focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-ring/70 focus-visible:outline-offset-2';
 
 // ❌ 违规 —— 图标按钮默认带底色 + 阴影
 'bg-card text-card-foreground shadow-sm';
@@ -2011,6 +2055,12 @@ Write-Output "体积: $([math]::Round((Get-Item dist/styles.css).Length/1KB,1)) 
 | `src/theme/index.ts` 与 `src/theme/themes/index.ts` 双 `Theme` 定义 | 根目录版只导出 2 个主题（`light` / `dark`），`themes/` 版导出 7 个；**前者是公开 API**，后者是资源层（§M+3 C3）                                                                                                                    |
 | `--color-blue-400` 等 Tailwind v4 内置调色板变量                    | **不是主题变量** —— Tailwind 内置自动可用，不能按「主题文件里没定义」判违规（维度 ⑥）                                                                                                                                              |
 | `public/` 下的字体二进制（`font/` 60 MB + `icon/` 0.44 MB）         | **不进 npm 包**（`package.json#files` 只含 `dist` 等）—— 仅供维护者本地构建与自测；**由应用层**自行放置到其 `public/` 静态资源目录（§1.7 / §1.8）                                                                                  |
+| 维度 ⑬ 扫描 ⑤ 命中的 4 个文件（`navigation-menu.tsx` / `scroll-area.tsx` / `tabs.tsx` / `ui/scroll-area/scroll-area.tsx`） | **存量豁免** —— 这些文件同时声明了 `focus-visible:ring-[3px] focus-visible:ring-ring/50`，**焦点圈实际可见**（2026-11-13 浏览器实测：`box-shadow` 有值），不违反 WCAG 2.4.7；其 `focus-visible:outline-*` 因 `--tw-outline-style` 被压制而失效（§4.7）属**冗余**而非缺陷。**改动这些文件时 MUST 顺手补 `focus-visible:outline-solid`** |
+
+> ⚠️ **维度 ⑬ 扫描 ⑤ 的判定补充**：扫描命中**不等于**违规 ——
+> 必须确认该元素**是否另有可见焦点指示**（`focus-visible:ring-*` 的 `box-shadow`）。
+> 只有「outline 被压制 **且** 无 ring 兜底」才是真缺陷（焦点圈完全不可见）。
+> 2026-11-13 修复的 3 处即属此类：`icon-button.tsx` / `tag.tsx` / `toast.tsx`（均已补 `focus-visible:outline-solid`）。
 
 ---
 
