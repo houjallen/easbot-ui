@@ -96,6 +96,10 @@ export const Default: Story = {
  * 展示所有可用的按钮样式变体
  */
 export const Variants: Story = {
+  args: {
+    size: 'default',
+  },
+
   render: () => (
     <div className="flex flex-wrap gap-4">
       <Button variant="default">默认按钮</Button>
