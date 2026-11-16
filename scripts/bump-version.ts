@@ -13,12 +13,14 @@
  *   1. 写入根 package.json 的 version 字段
  *   2. 同步 README.md / README.en.md 顶部的「版本 / Version」段
  *   3. 生成 CHANGELOG.md（若生成脚本存在）
- *   4. 创建 git tag（不自动 commit —— commit 由使用者自行决定）
+ *   4. 自动提交上述变更到 git（commit message 遵循 `<type>(<scope>): <description>`），并创建 tag
  *
  * 设计说明:
  *   - 原脚本引用了未安装的 `@easbot/utils` 的 `Glob`（且从未 import），运行即 ReferenceError。
  *     现改为零外部依赖（node 内置模块 + scripts/lib/package-discovery.ts）。
  *   - 原 tag 前缀为 `easbot-skills@`，与本包 `@easbot/ui` 不符，现统一为 `easbot-ui@`。
+ *   - 自动 commit 时**不跳过 husky hooks**：commit message 采用
+ *     `chore(release): easbot-ui@<version>`，满足 .husky/commit-msg 的格式校验。
  */
 
 import { execFileSync } from 'node:child_process';
@@ -282,9 +284,12 @@ function main(): void {
   // 生成 CHANGELOG
   console.log('\n📝 生成 CHANGELOG.md...');
   const changelogScript = join(cwd, 'scripts', 'generate-changelog.ts');
+  const changelogFile = join(cwd, 'CHANGELOG.md');
+  let changelogGenerated = false;
   if (existsSync(changelogScript)) {
     try {
       runTsxScript(cwd, 'scripts/generate-changelog.ts', [newVersion]);
+      changelogGenerated = existsSync(changelogFile);
       console.log('   ✅ CHANGELOG.md 已更新');
     } catch (error) {
       console.warn(`   ⚠️  生成 CHANGELOG.md 失败: ${error instanceof Error ? error.message : String(error)}`);
@@ -293,15 +298,44 @@ function main(): void {
     console.log('   ⏭️  未找到生成脚本，跳过');
   }
 
-  // 创建 git tag（不自动 commit —— commit 交由使用者决定）
+  // 收集本次改动过的文件（去重 + 只提交精确文件，不使用 `git add -A`）
+  const changedFiles = new Set<string>();
+  for (const pkgPath of packages) {
+    changedFiles.add(toRelativePosix(cwd, pkgPath));
+  }
+  for (const r of readmeResults) {
+    if (r.action !== 'skipped-no-file') {
+      changedFiles.add(toRelativePosix(cwd, r.file));
+    }
+  }
+  if (changelogGenerated) {
+    changedFiles.add('CHANGELOG.md');
+  }
+
+  // 提交所有变更 —— 不跳过 husky hooks（pre-commit / commit-msg 正常执行）
+  const commitMessage = `chore(release): ${TAG_PREFIX}@${newVersion}`;
+  console.log('\n📥 提交版本变更...');
   try {
-    git(['tag', '-a', tag, '-m', `chore(release): ${TAG_PREFIX}@${newVersion}`]);
+    for (const file of changedFiles) {
+      git(['add', file]);
+      console.log(`   ✅ ${file}`);
+    }
+    git(['commit', '-m', commitMessage]);
+    console.log(`   ✅ 已提交: ${commitMessage}`);
+  } catch (error) {
+    console.error('   ❌ 提交失败:', error instanceof Error ? error.message : String(error));
+    console.error('   请手动检查 git status 后重试');
+    process.exit(1);
+  }
+
+  // 创建 git tag
+  try {
+    git(['tag', '-a', tag, '-m', commitMessage]);
     console.log(`\n✅ 版本升级完成`);
     console.log(`   版本: ${oldVersion} -> ${newVersion}`);
     console.log(`   Tag: ${tag}`);
+    console.log(`   Commit: ${git(['rev-parse', '--short', 'HEAD'])}`);
     console.log('\n接下来执行:');
-    console.log('   git add package.json README.md README.en.md CHANGELOG.md');
-    console.log(`   git commit -m "chore(release): ${TAG_PREFIX}@${newVersion}"`);
     console.log('   git push && git push --tags');
   } catch (error) {
     console.error('   ❌ 创建 tag 失败:', error);
