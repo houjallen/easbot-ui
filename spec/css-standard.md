@@ -958,21 +958,27 @@ default: 'border-gray-400 hover:border-gray-600 hover:bg-accent/20 active:bg-acc
 > `outline-style` 取自**变量** `--tw-outline-style`：
 >
 > ```css
-> .focus-visible\:outline-2:focus-visible { outline-style: var(--tw-outline-style); outline-width: 2px; }
-> .focus\:outline-hidden:focus { --tw-outline-style: none; outline-style: none; }
+> .focus-visible\:outline-2:focus-visible {
+>   outline-style: var(--tw-outline-style);
+>   outline-width: 2px;
+> }
+> .focus\:outline-hidden:focus {
+>   --tw-outline-style: none;
+>   outline-style: none;
+> }
 > ```
 >
 > 两者叠加 → 变量为 `none` → **计算值 `outline-style: none`，焦点圈不可见**
 > （违反 WCAG 2.4.7）。`focus-visible:outline-solid` 把变量与 `outline-style`
 > 一并置回 `solid`，二者同源、必然一致。
 >
-> | 写法                                                        | 焦点圈是否可见 |
-> | ----------------------------------------------------------- | -------------- |
-> | `outline-none` + `focus-visible:outline-2`                   | ❌ 不可见      |
-> | `focus:outline-hidden` + `focus-visible:outline-2`           | ❌ 不可见      |
-> | `focus-visible:outline-2`（无任何压制类）                   | ✅ 可见        |
-> | `outline-none` + `focus-visible:outline-solid` + `outline-2` | ✅ 可见        |
-> | `focus:outline-hidden` + `focus-visible:outline-solid` + `outline-2` | ✅ 可见 |
+> | 写法                                                                 | 焦点圈是否可见 |
+> | -------------------------------------------------------------------- | -------------- |
+> | `outline-none` + `focus-visible:outline-2`                           | ❌ 不可见      |
+> | `focus:outline-hidden` + `focus-visible:outline-2`                   | ❌ 不可见      |
+> | `focus-visible:outline-2`（无任何压制类）                            | ✅ 可见        |
+> | `outline-none` + `focus-visible:outline-solid` + `outline-2`         | ✅ 可见        |
+> | `focus:outline-hidden` + `focus-visible:outline-solid` + `outline-2` | ✅ 可见        |
 
 **次选写法（必须配 offset）**：
 
@@ -2042,19 +2048,19 @@ Write-Output "体积: $([math]::Round((Get-Item dist/styles.css).Length/1KB,1)) 
 
 ## M+2. 豁免清单
 
-| 对象                                                                | 豁免依据                                                                                                                                                                                                                           |
-| ------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `--radix-popover-trigger-width` 等 3 个变量不在主题文件中           | **Radix 运行时注入**（inline style），真值源见 §3.4                                                                                                                                                                                |
-| `src/ui/badge/badge.stories.tsx` 的 `'#ff00ff'`                     | **演示用途**：story 展示 `style` 属性透传自定义色值的能力，非组件默认样式                                                                                                                                                          |
-| `src/ui/card/card.stories.tsx` 的 `'#ff0000'`                       | 同上                                                                                                                                                                                                                               |
-| 组件实现里的 `dark:` 前缀（`src/ui/button/button.tsx:44` 等 7 处）  | **存量豁免**：修正后 `dark:` 已对齐 `data-theme`，无需改代码；**新增代码**必须遵循 §3.2                                                                                                                                            |
-| `src/theme/styles/prefix.css` 的 `!important`（6 处）               | 与 Radix **inline style** 的 `z-index` 竞争 —— inline style 优先级高于任何选择器；**必须**用 `!important` 才能覆盖（§1.2）                                                                                                         |
-| `src/ui/table/style/table.css` 的 `!important`（59 处）             | **存量豁免**：该文件**已进产物**（入口 `@import`），但 `!important` 是为覆盖 Radix inline style 与 Tailwind 工具类而写；**新代码禁止**在 `src/ui/` 下新增此类 CSS                                                                  |
-| `src/theme/styles/iconfont/iconfont.css` 的 `!important`（1 处）    | 图标字体声明的固有写法（`font-family: iconfont !important`），第三方资源；**该文件不进 `styles.css`**，仅由 `build:icons` 重新生成为 `dist/iconfont.css`（§1.8）                                                                   |
-| `src/theme/fonts/fonts.ts` 的字重声明                               | **已修复**（v2.0.3）—— 原声明 7 个字重（`'200'`~`'900'`）且生成的文件名 `SourceHanSansCN-{weight}.otf` 与真实文件名（`Regular`/`Medium`/`Bold`）**无一匹配**，是零引用死代码；现已对齐真实文件并由 `pnpm build:fonts` 落地（§1.7） |
-| `src/theme/index.ts` 与 `src/theme/themes/index.ts` 双 `Theme` 定义 | 根目录版只导出 2 个主题（`light` / `dark`），`themes/` 版导出 7 个；**前者是公开 API**，后者是资源层（§M+3 C3）                                                                                                                    |
-| `--color-blue-400` 等 Tailwind v4 内置调色板变量                    | **不是主题变量** —— Tailwind 内置自动可用，不能按「主题文件里没定义」判违规（维度 ⑥）                                                                                                                                              |
-| `public/` 下的字体二进制（`font/` 60 MB + `icon/` 0.44 MB）         | **不进 npm 包**（`package.json#files` 只含 `dist` 等）—— 仅供维护者本地构建与自测；**由应用层**自行放置到其 `public/` 静态资源目录（§1.7 / §1.8）                                                                                  |
+| 对象                                                                                                                       | 豁免依据                                                                                                                                                                                                                                                                                                                               |
+| -------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `--radix-popover-trigger-width` 等 3 个变量不在主题文件中                                                                  | **Radix 运行时注入**（inline style），真值源见 §3.4                                                                                                                                                                                                                                                                                    |
+| `src/ui/badge/badge.stories.tsx` 的 `'#ff00ff'`                                                                            | **演示用途**：story 展示 `style` 属性透传自定义色值的能力，非组件默认样式                                                                                                                                                                                                                                                              |
+| `src/ui/card/card.stories.tsx` 的 `'#ff0000'`                                                                              | 同上                                                                                                                                                                                                                                                                                                                                   |
+| 组件实现里的 `dark:` 前缀（`src/ui/button/button.tsx:44` 等 7 处）                                                         | **存量豁免**：修正后 `dark:` 已对齐 `data-theme`，无需改代码；**新增代码**必须遵循 §3.2                                                                                                                                                                                                                                                |
+| `src/theme/styles/prefix.css` 的 `!important`（6 处）                                                                      | 与 Radix **inline style** 的 `z-index` 竞争 —— inline style 优先级高于任何选择器；**必须**用 `!important` 才能覆盖（§1.2）                                                                                                                                                                                                             |
+| `src/ui/table/style/table.css` 的 `!important`（59 处）                                                                    | **存量豁免**：该文件**已进产物**（入口 `@import`），但 `!important` 是为覆盖 Radix inline style 与 Tailwind 工具类而写；**新代码禁止**在 `src/ui/` 下新增此类 CSS                                                                                                                                                                      |
+| `src/theme/styles/iconfont/iconfont.css` 的 `!important`（1 处）                                                           | 图标字体声明的固有写法（`font-family: iconfont !important`），第三方资源；**该文件不进 `styles.css`**，仅由 `build:icons` 重新生成为 `dist/iconfont.css`（§1.8）                                                                                                                                                                       |
+| `src/theme/fonts/fonts.ts` 的字重声明                                                                                      | **已修复**（v2.0.3）—— 原声明 7 个字重（`'200'`~`'900'`）且生成的文件名 `SourceHanSansCN-{weight}.otf` 与真实文件名（`Regular`/`Medium`/`Bold`）**无一匹配**，是零引用死代码；现已对齐真实文件并由 `pnpm build:fonts` 落地（§1.7）                                                                                                     |
+| `src/theme/index.ts` 与 `src/theme/themes/index.ts` 双 `Theme` 定义                                                        | 根目录版只导出 2 个主题（`light` / `dark`），`themes/` 版导出 7 个；**前者是公开 API**，后者是资源层（§M+3 C3）                                                                                                                                                                                                                        |
+| `--color-blue-400` 等 Tailwind v4 内置调色板变量                                                                           | **不是主题变量** —— Tailwind 内置自动可用，不能按「主题文件里没定义」判违规（维度 ⑥）                                                                                                                                                                                                                                                  |
+| `public/` 下的字体二进制（`font/` 60 MB + `icon/` 0.44 MB）                                                                | **不进 npm 包**（`package.json#files` 只含 `dist` 等）—— 仅供维护者本地构建与自测；**由应用层**自行放置到其 `public/` 静态资源目录（§1.7 / §1.8）                                                                                                                                                                                      |
 | 维度 ⑬ 扫描 ⑤ 命中的 4 个文件（`navigation-menu.tsx` / `scroll-area.tsx` / `tabs.tsx` / `ui/scroll-area/scroll-area.tsx`） | **存量豁免** —— 这些文件同时声明了 `focus-visible:ring-[3px] focus-visible:ring-ring/50`，**焦点圈实际可见**（2026-11-13 浏览器实测：`box-shadow` 有值），不违反 WCAG 2.4.7；其 `focus-visible:outline-*` 因 `--tw-outline-style` 被压制而失效（§4.7）属**冗余**而非缺陷。**改动这些文件时 MUST 顺手补 `focus-visible:outline-solid`** |
 
 > ⚠️ **维度 ⑬ 扫描 ⑤ 的判定补充**：扫描命中**不等于**违规 ——
