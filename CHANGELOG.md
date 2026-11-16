@@ -1,5 +1,14 @@
 # EASBot UI 更新日志
 
+## 0.4.2
+
+_2026-11-16_
+
+### 🔧 构建/工具
+
+- chore(spec): css-standard 表格按 prettier 重新对齐 ([d471bce](https://github.com/houjallen/easbot-ui/commit/d471bce))
+- chore(scripts): 版本升级后自动提交变更文件并打 tag ([a77bb40](https://github.com/houjallen/easbot-ui/commit/a77bb40))
+
 ## 0.4.1
 
 _2026-11-13_
