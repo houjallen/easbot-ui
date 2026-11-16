@@ -1,5 +1,23 @@
 # EASBot UI 更新日志
 
+## 0.4.1
+
+_2026-11-13_
+
+### 🐛 修复
+
+- fix(overlay): 最大化按钮移至 children 之后，修复浮层打开即显示焦点圈 ([f99a6d4](https://github.com/houjallen/easbot-ui/commit/f99a6d4))
+- fix(a11y): 焦点指示补 focus-visible:outline-solid，修复焦点圈完全不可见 ([a93b2d4](https://github.com/houjallen/easbot-ui/commit/a93b2d4))
+- fix(toggle): 移除裸 bg-transparent，修复选中态底色被消费方未分层 CSS 压制 ([99913b2](https://github.com/houjallen/easbot-ui/commit/99913b2))
+
+### ♻️ 重构
+
+- refactor(cron): CronPicker props 对齐原生 input 等式并串联外部 onBlur ([57e667e](https://github.com/houjallen/easbot-ui/commit/57e667e))
+
+### 🔧 构建/工具
+
+- chore(story): Button Variants story 显式声明 size=args ([3a0fcc1](https://github.com/houjallen/easbot-ui/commit/3a0fcc1))
+
 ## 0.4.0
 
 _2026-11-10_
