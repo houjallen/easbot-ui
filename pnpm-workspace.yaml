@@ -25,9 +25,6 @@ preferFrozenLockfile: true
 # engines.node/pnpm 不匹配立即报错
 engineStrict: true
 
-# 团队统一 pnpm 版本（不自动切到 lockfile 里的旧 pnpm）
-managePackageManagerVersions: false
-
 # lockfile 稳定性：直接依赖取最低版本，间接依赖取最高
 # 避免 pnpm 自行选择更高 minor 引起 lockfile 漂移
 resolutionMode: lowest-direct
