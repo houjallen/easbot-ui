@@ -1,6 +1,6 @@
 {
   "name": "@easbot/ui",
-  "version": "0.4.2",
+  "version": "0.4.3",
   "description": "EASBot UI — A React component library built on Radix UI + Tailwind CSS, with 57 ready-to-use accessible components.",
   "type": "module",
   "main": "./dist/index.cjs",

@@ -1,5 +1,17 @@
 # EASBot UI 更新日志
 
+## 0.4.3
+
+_2026-11-30_
+
+### ✨ 新功能
+
+- feat(ui): tree 新增节点拖拽与双击回调；combobox/table 修复渲染问题 ([b222a44](https://github.com/houjallen/easbot-ui/commit/b222a44))
+
+### 🔧 构建/工具
+
+- chore(deps): .npmrc 迁移 pnpm 专有设置，registry 切 npmmirror ([f8b91d4](https://github.com/houjallen/easbot-ui/commit/f8b91d4))
+
 ## 0.4.2
 
 _2026-11-16_
