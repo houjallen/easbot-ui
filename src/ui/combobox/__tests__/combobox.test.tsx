@@ -90,6 +90,16 @@ describe('Combobox 组件', () => {
       expect(screen.getByText('分组2')).toBeInTheDocument();
     });
 
+    it('弹层列表高度随视口收缩（矮窗口不被裁切）', async () => {
+      const user = userEvent.setup();
+      render(<Combobox options={options} />);
+
+      await user.click(screen.getByRole('combobox'));
+
+      const viewport = document.querySelector('[data-radix-scroll-area-viewport]');
+      expect(viewport?.parentElement?.className).toContain('calc(100vh-20rem)');
+    });
+
     it('应该正确渲染禁用状态', () => {
       render(<Combobox options={options} disabled />);
       const select = screen.getByRole('combobox');

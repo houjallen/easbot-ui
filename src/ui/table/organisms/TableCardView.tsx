@@ -8,7 +8,7 @@ import type { CardConfig } from '../types';
 import type { TableCardViewProps } from '../types/components';
 import { cn } from '../../../utils/classnames';
 import { deepMerge } from '../../../utils/object';
-import { useCallback, useMemo } from 'react';
+import { Fragment, useCallback, useMemo } from 'react';
 import { forwardRef } from 'react';
 
 /**
@@ -171,8 +171,10 @@ export const TableCardView = forwardRef<
           const isSelected = selectedRowKeys.includes(rowKey);
 
           // 使用自定义渲染函数
+          // 必须用带 key 的 Fragment 包裹：data.map 返回的每个子元素都需要稳定 key，
+          // 裸 <></> 会被 React 判定为无 key 子节点并触发 "unique key prop" 警告。
           if (typeof finalCardConfig.renderCard === 'function') {
-            return <>{finalCardConfig.renderCard(record, tableContext, undefined)}</>;
+            return <Fragment key={rowKey}>{finalCardConfig.renderCard(record, tableContext, undefined)}</Fragment>;
           }
 
           // 默认卡片渲染

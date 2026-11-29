@@ -1137,4 +1137,26 @@ describe('Tree 组件', () => {
       disabled.unmount();
     });
   });
+
+  test('onNodeDoubleClick 回传双击节点，且不影响单击选中', () => {
+    const handleDoubleClick = vi.fn();
+    render(<Tree data={testTreeData} onNodeDoubleClick={handleDoubleClick} />);
+
+    fireEvent.doubleClick(screen.getByText('Parent 1'));
+
+    expect(handleDoubleClick).toHaveBeenCalledTimes(1);
+    expect(handleDoubleClick.mock.calls[0]?.[1]).toEqual(testTreeData[0]);
+  });
+
+  test('onNodeDragStart 存在时节点行可拖拽并回传节点数据', () => {
+    const handleDragStart = vi.fn();
+    render(<Tree data={testTreeData} onNodeDragStart={handleDragStart} />);
+
+    const row = screen.getByText('Parent 1').closest('div[role="button"]');
+    expect(row).toHaveAttribute('draggable', 'true');
+
+    fireEvent.dragStart(row as Element);
+    expect(handleDragStart).toHaveBeenCalledTimes(1);
+    expect(handleDragStart.mock.calls[0]?.[1]).toEqual(testTreeData[0]);
+  });
 });

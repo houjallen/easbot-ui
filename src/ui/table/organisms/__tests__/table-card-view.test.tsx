@@ -117,6 +117,21 @@ describe('TableCardView 组件', () => {
       expect(document.querySelectorAll('.eas-table-card')).toHaveLength(0);
     });
 
+    it('自定义渲染函数不应触发 React key 警告', () => {
+      const errorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+
+      renderCardView(
+        <TableCardView
+          cardConfig={{
+            renderCard: (record) => <span>自定义卡片-{record.name}</span>,
+          }}
+        />,
+      );
+
+      expect(errorSpy.mock.calls.some((call) => String(call[0]).includes('unique "key" prop'))).toBe(false);
+      errorSpy.mockRestore();
+    });
+
     it('应该通过 rowClassName 为卡片追加类名', () => {
       const { container } = renderCardView(<TableCardView rowClassName="row-style" />);
 

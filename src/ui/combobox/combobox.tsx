@@ -484,6 +484,8 @@ const EunCombobox = React.forwardRef<EunComboboxRef, EunComboboxProps>(
             </button>
           </PopoverTrigger>
           <PopoverContent
+            // 视口边缘留 8px（Radix 默认 0 —— 贴边时圆角/边框看起来像被裁掉）
+            collisionPadding={8}
             className={cn(
               'w-[var(--radix-popover-trigger-width)] p-0',
               'rounded-md border bg-popover text-popover-foreground shadow-md',
@@ -496,16 +498,19 @@ const EunCombobox = React.forwardRef<EunComboboxRef, EunComboboxProps>(
           >
             <Command className={cn('flex flex-col')} shouldFilter={!searchable} loop>
               {searchable && (
-                <div className="flex items-center border-b px-3" cmdk-input-wrapper="">
+                <div className="flex items-center border-b px-3 [&_[data-slot=command-input-wrapper]]:h-11 [&_[data-slot=command-input-wrapper]]:border-b-0" cmdk-input-wrapper="">
                   <CommandInput
                     value={searchValue}
                     onValueChange={handleSearch}
                     placeholder={t('searchPlaceholder')}
-                    className="flex h-11 w-full rounded-md bg-transparent py-3 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
+                    // 内层 CommandInput 包裹器固定 h-9、这里曾给 input h-11 + py-3：
+                    // input 溢出包裹器导致文字贴上沿。改为 h-9 / py-0，由包裹器 items-center 垂直居中。
+                    className="flex h-9 w-full rounded-md bg-transparent py-0 text-sm outline-none placeholder:text-muted-foreground disabled:cursor-not-allowed disabled:opacity-50"
                   />
                 </div>
               )}
-              <ScrollArea className="max-h-72">
+              {/* 矮视口下收缩列表高度（原固定 18rem 在小窗口会顶出视口被裁） */}
+              <ScrollArea className="max-h-[clamp(8rem,calc(100vh-20rem),18rem)]">
                 <CommandList className={cn('overflow-x-auto overflow-y-auto')}>
                   {loading && <div className="p-6 text-center text-sm">{t('loading')}</div>}
                   {!loading && filteredOptions.length === 0 && searchValue && <CommandEmpty className={cn('py-6 text-center text-sm')}>{t('noResults')}</CommandEmpty>}

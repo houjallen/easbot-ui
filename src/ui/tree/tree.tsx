@@ -91,6 +91,20 @@ export interface TreeProps extends React.HTMLAttributes<HTMLDivElement>, UiMessa
    * 未提供时组件按纯内存展开处理（不触发任何加载）。
    */
   onLoadChildren?: TreeLoadChildren;
+  /**
+   * 节点拖拽起点回调（可选）。
+   *
+   * 提供后所有节点行声明 `draggable`，由消费方决定写入 `dataTransfer` 的载荷。
+   * 不提供时 Tree 保持纯选择/展开组件，不产生任何拖拽副作用。
+   */
+  onNodeDragStart?: (event: React.DragEvent<HTMLDivElement>, node: TreeNodeData) => void;
+  /**
+   * 节点双击回调（可选）。
+   *
+   * 与 `onSelectChange`（单击选中）解耦：提供后节点行声明 `onDoubleClick`，
+   * 适合「单击只选中、双击打开预览 / 详情」的交互。不提供时无双击副作用。
+   */
+  onNodeDoubleClick?: (event: React.MouseEvent<HTMLDivElement>, node: TreeNodeData) => void;
 }
 
 // --- Context ---
@@ -140,6 +154,10 @@ export interface TreeContextValue extends TreeState {
   getDescendants: (node: TreeNodeData) => TreeNodeData[];
   /** 懒加载回调（未提供时为 undefined —— 组件按纯内存展开处理） */
   onLoadChildren?: TreeLoadChildren;
+  /** 节点拖拽起点回调（未提供时节点不可拖拽） */
+  onNodeDragStart?: TreeProps['onNodeDragStart'];
+  /** 节点双击回调（未提供时节点无双击副作用） */
+  onNodeDoubleClick?: TreeProps['onNodeDoubleClick'];
   /** 已加载过子节点的节点 ID 集合（懒加载内部状态） */
   loadedKeys: Set<string>;
   /** 正在加载子节点的节点 ID 集合（懒加载内部状态） */
@@ -181,8 +199,23 @@ export function useHasTreeContext(): boolean {
  * 渲染单个节点行（展开箭头 + 多选框 + 节点图标 + 名称），并按需递归渲染子节点。
  */
 const TreeNode: React.FC<TreeNodeProps> = ({ node }) => {
-  const { selectedId, selectedIds, expandedIds, actions, isSelectable, isMultiSelectable, getDescendants, allowNonLeafSelection, onLoadChildren, loadedKeys, loadingKeys, locale, messages } =
-    useTree();
+  const {
+    selectedId,
+    selectedIds,
+    expandedIds,
+    actions,
+    isSelectable,
+    isMultiSelectable,
+    getDescendants,
+    allowNonLeafSelection,
+    onLoadChildren,
+    onNodeDragStart,
+    onNodeDoubleClick,
+    loadedKeys,
+    loadingKeys,
+    locale,
+    messages,
+  } = useTree();
   const { t } = useComponentMessage('tree', { locale, messages });
 
   const isDisabled = !!node.disabled;
@@ -289,6 +322,9 @@ const TreeNode: React.FC<TreeNodeProps> = ({ node }) => {
           isRowReadonly && 'cursor-default',
         )}
         onClick={onNodeClick}
+        onDoubleClick={onNodeDoubleClick ? (event) => onNodeDoubleClick(event, node) : undefined}
+        onDragStart={onNodeDragStart ? (event) => onNodeDragStart(event, node) : undefined}
+        draggable={!!onNodeDragStart && !isDisabled}
         onKeyDown={isRowInteractive ? handleKeyDown : undefined}
         tabIndex={isRowInteractive ? 0 : -1}
         // 始终声明 button 语义 —— 保证无障碍工具能识别该节点为可交互元素
@@ -371,6 +407,8 @@ const Tree = React.forwardRef<HTMLDivElement, TreeProps>(
       initialExpandedIds = new Set(),
       allowNonLeafSelection = false,
       onLoadChildren,
+      onNodeDragStart,
+      onNodeDoubleClick,
       className,
       locale,
       messages,
@@ -571,6 +609,8 @@ const Tree = React.forwardRef<HTMLDivElement, TreeProps>(
         getNode,
         getDescendants,
         onLoadChildren,
+        onNodeDragStart,
+        onNodeDoubleClick,
         loadedKeys,
         loadingKeys,
         locale,
@@ -587,6 +627,8 @@ const Tree = React.forwardRef<HTMLDivElement, TreeProps>(
         getNode,
         getDescendants,
         onLoadChildren,
+        onNodeDragStart,
+        onNodeDoubleClick,
         loadedKeys,
         loadingKeys,
         locale,

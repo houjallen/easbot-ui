@@ -150,18 +150,20 @@ const [nodes, setNodes] = useState<TreeNodeData[]>([]);
 
 继承自 `React.HTMLAttributes<HTMLDivElement>, UiMessageProps`。
 
-| 属性                     | 类型                                                  | 默认值 | 说明       |
-| ------------------------ | ----------------------------------------------------- | ------ | ---------- |
-| `data`                   | `TreeNodeData[]`                                      | —      | —          |
-| `isSelectable?`          | `boolean`                                             | —      | —          |
-| `initialSelectedId?`     | `string`                                              | —      | —          |
-| `onSelectChange?`        | `(node: TreeNodeData \| undefined) => void`           | —      | —          |
-| `isMultiSelectable?`     | `boolean`                                             | —      | —          |
-| `initialSelectedIds?`    | `Set<string>`                                         | —      | —          |
-| `onMultiSelectChange?`   | `(nodes: TreeNodeData[]) => void`                     | —      | —          |
-| `initialExpandedIds?`    | `Set<string>`                                         | —      | —          |
-| `allowNonLeafSelection?` | `boolean`                                             | —      | —          |
-| `onLoadChildren?`        | `(node) => Promise<TreeNodeData[]> \| TreeNodeData[]` | —      | 懒加载回调 |
+| 属性                     | 类型                                                  | 默认值 | 说明                                             |
+| ------------------------ | ----------------------------------------------------- | ------ | ------------------------------------------------ |
+| `data`                   | `TreeNodeData[]`                                      | —      | —                                                |
+| `isSelectable?`          | `boolean`                                             | —      | —                                                |
+| `initialSelectedId?`     | `string`                                              | —      | —                                                |
+| `onSelectChange?`        | `(node: TreeNodeData \| undefined) => void`           | —      | —                                                |
+| `isMultiSelectable?`     | `boolean`                                             | —      | —                                                |
+| `initialSelectedIds?`    | `Set<string>`                                         | —      | —                                                |
+| `onMultiSelectChange?`   | `(nodes: TreeNodeData[]) => void`                     | —      | —                                                |
+| `initialExpandedIds?`    | `Set<string>`                                         | —      | —                                                |
+| `allowNonLeafSelection?` | `boolean`                                             | —      | —                                                |
+| `onLoadChildren?`        | `(node) => Promise<TreeNodeData[]> \| TreeNodeData[]` | —      | 懒加载回调                                       |
+| `onNodeDragStart?`       | `(event, node) => void`                               | —      | 节点拖拽起点（提供后节点声明 `draggable`）       |
+| `onNodeDoubleClick?`     | `(event, node) => void`                               | —      | 节点双击回调（与单击选中 `onSelectChange` 解耦） |
 
 `TreeProps` 是 `Tree` 的属性接口，继承 `React.HTMLAttributes<HTMLDivElement>` 与 `UiMessageProps`（`locale` / `messages`）。
 
@@ -190,6 +192,8 @@ const [nodes, setNodes] = useState<TreeNodeData[]>([]);
 - **`useTree()` 必须在 `Tree` 内部使用**：`Tree` 的 `children` 会渲染在 ctx Provider 内部，因此可以把工具栏等消费方组件作为 `children` 传入；`useTree()` 在 `Tree` 外调用会抛 `useTree must be used within a Tree`；`useHasTreeContext()` 是唯一不抛错的。
 - **懒加载节点也算「可展开」**：未加载时 `children` 为空，但仍是目录 —— 提供了 `onLoadChildren` 且节点未显式标 `isLeaf: true` 时显示展开箭头；`isLeaf: true` 一律视为叶子（无箭头）。
 - **懒加载不会重复请求**：加载成功后节点记入内部 `loadedKeys`，再展开不再调用 `onLoadChildren`；消费方拿到子节点后写回 `data` 即可，无需自行标记加载状态。
+- **`onNodeDragStart` 是拖拽源的唯一开关**：提供后所有非禁用节点行声明 `draggable`，回调回传当前节点；载荷（`dataTransfer.setData`）由消费方决定，Tree 不预设 MIME 或业务语义。
+- **`onNodeDoubleClick` 与 `onSelectChange` 解耦**：单击选中由 `onSelectChange` 管；双击是独立事件，适合「单击只选中、双击打开预览」，两者互不触发。
 - **`data` 变化会重建节点索引表**：`flatDataMap` 由 `useMemo` 依赖 `data` 重算，用于 id → 节点的查找。
 - **`id` 必须唯一**：`id` 是展开、选中与查找的唯一依据，重复会导致状态错乱。
 - **`iconName` 取自全局图标注册表**：需使用 `Icon` 组件已注册的图标名（如 `folder` / `file`）；未注册的名称不会渲染图标（不报错）。
