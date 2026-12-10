@@ -116,14 +116,15 @@
 | [`ThemeToggle`](./components/display/app-components.md)  | 主题切换（light / dark 两态）  | 应用组件 |
 | [`LocaleToggle`](./components/display/app-components.md) | 语言切换（下拉菜单，母语显示） | 应用组件 |
 
-### 表格子页（4 篇）
+### 表格子页（5 篇）
 
-| 文档                                                   | 内容                                         |
-| ------------------------------------------------------ | -------------------------------------------- |
-| [Table 表格（总览）](./components/table/table.md)      | 三大形态对比 / 能力矩阵 / 快速上手           |
-| [原子组件篇](./components/table/table-atoms.md)        | 21 个原子组件 + 虚拟列表                     |
-| [插件系统篇](./components/table/table-plugins.md)      | 插件架构 / 18 个内置插件 / 自定义插件        |
-| [Hook 与数据契约篇](./components/table/table-hooks.md) | Provider / 7 个 Hook / 数据契约 / 远端数据源 |
+| 文档                                                                   | 内容                                                 |
+| ---------------------------------------------------------------------- | ---------------------------------------------------- |
+| [Table 表格（总览）](./components/table/table.md)                      | 三大形态对比 / 能力矩阵 / 快速上手                   |
+| [数据交互协议与场景配方](./components/table/table-data-interaction.md) | 统一数据契约 / 分页排序筛选 / 事件 / 插件 / 场景配方 |
+| [原子组件篇](./components/table/table-atoms.md)                        | 21 个原子组件 + 虚拟列表                             |
+| [插件系统篇](./components/table/table-plugins.md)                      | 插件架构 / 18 个内置插件 / 自定义插件                |
+| [Hook 与数据契约篇](./components/table/table-hooks.md)                 | Provider / 7 个 Hook / 数据契约 / 远端数据源         |
 
 ### 专题子页
 

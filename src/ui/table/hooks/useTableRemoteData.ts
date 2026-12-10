@@ -96,10 +96,28 @@ export function useTableRemoteData(context: TableContextValue, options: UseTable
     });
   }, []);
 
-  // 卸载时中止在途请求
+  /**
+   * 卸载时中止在途请求 —— 延迟到下一个宏任务，给 StrictMode 的「假卸载」留一个撤销窗口。
+   *
+   * 背景：StrictMode 开发模式会对同一组件实例执行「挂载 → 卸载 → 重新挂载」。
+   * 若在这里同步 destroy，首次 triggerOnInit 发出的请求会被自己的 cleanup 中止；
+   * 而重新挂载时 useTableStorePage 的 isInitializedRef 已置位、参数未变，不会补发请求，
+   * 最终 loading 永远停在 true —— 页面表现为「一直在加载中」，必须手动刷新才出数据。
+   *
+   * 因此 cleanup 只安排一个 0ms 定时器，重新挂载时先清除它；真正卸载时定时器才执行销毁。
+   */
+  const unmountTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   useEffect(() => {
+    if (unmountTimerRef.current !== null) {
+      clearTimeout(unmountTimerRef.current);
+      unmountTimerRef.current = null;
+    }
     return () => {
-      dataSourceRef.current?.destroy();
+      unmountTimerRef.current = setTimeout(() => {
+        dataSourceRef.current?.destroy();
+        dataSourceRef.current = null;
+        unmountTimerRef.current = null;
+      }, 0);
     };
   }, []);
 

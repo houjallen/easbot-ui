@@ -2,10 +2,11 @@
 #
 # 前置条件：已执行 npm login（凭据存于 ~/.npmrc，pnpm 与 npm 共用）
 #
-# 全程使用 pnpm：
-# - 登录态检查走 `pnpm whoami`（与 npm whoami 读同一份凭据）
+# 流程：登录态检查 → 版本比对 → 构建 → 发布
+# - 登录态检查走 `npm.cmd whoami`（与 pnpm 共用凭据）
+# - 版本比对走 `node scripts/check-npm-version.mjs`（本地版本 <= npm 版本时跳过）
 # - 构建走 `pnpm build`（tsup + Tailwind CSS 编译）
-# - 发布走 `pnpm publish`（自动执行 prepublishOnly 生命周期脚本，遵循 workspace 依赖解析）
+# - 发布走 `npm publish`（与 easbot 主项目一致，规避 pnpm publish 的问题）
 $ErrorActionPreference = "Stop"
 
 $pkgName = "@easbot/ui"
@@ -14,16 +15,30 @@ Write-Host "================================" -ForegroundColor Cyan
 Write-Host ""
 
 Write-Host "Checking npm login..." -ForegroundColor Yellow
-# pnpm whoami 与 npm whoami 共用同一份 ~/.npmrc 凭据
+# 原实现用 *>&1 把 stderr 并入 stdout：未登录时 ENEEDAUTH 错误文本会被当成用户名，
+# 误判为「已登录」。改为仅捕获 stdout 并以退出码判定，彻底规避该问题。
 $prevEAP = $ErrorActionPreference
 $ErrorActionPreference = 'Continue'
-$npmUser = (& npm.cmd whoami --loglevel error *>&1 | Out-String).Trim()
+$npmUser = (& npm.cmd whoami --registry https://registry.npmjs.org --loglevel error 2>$null | Out-String).Trim()
+$whoamiExit = $LASTEXITCODE
 $ErrorActionPreference = $prevEAP
-if ([string]::IsNullOrWhiteSpace($npmUser)) {
+if ($whoamiExit -ne 0 -or [string]::IsNullOrWhiteSpace($npmUser)) {
     Write-Host "❌ Not logged in to npm, run: npm login" -ForegroundColor Red
     exit 1
 }
 Write-Host "Logged in as: $npmUser" -ForegroundColor Green
+Write-Host ""
+
+# 本地版本 <= npm 版本时跳过发布；脚本以退出码 0 表示「跳过」
+Write-Host "Checking npm published version..." -ForegroundColor Yellow
+$prevEAP = $ErrorActionPreference
+$ErrorActionPreference = 'Continue'
+& node scripts/check-npm-version.mjs
+$checkExit = $LASTEXITCODE
+$ErrorActionPreference = $prevEAP
+if ($checkExit -eq 0) {
+    exit 0
+}
 Write-Host ""
 
 Write-Host "Building to dist..." -ForegroundColor Cyan
@@ -34,11 +49,11 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Host "Publishing to npm..." -ForegroundColor Cyan
-# --git-checks false：跳过 pnpm 的 git 检查（当前分支 / 工作区是否干净）。
-# 发布前已由 CI 与人工确认过版本与产物，此处不再重复拦截。
-& pnpm publish --access public --git-checks false --registry https://registry.npmjs.org
+# 与 easbot 主项目一致改用 npm publish：pnpm publish 在本仓库会触发 git 检查等问题。
+# --registry 显式指向 npmjs.org，避免 .npmrc 的 npmmirror 导致发布到镜像源。
+& npm.cmd publish --access public --registry https://registry.npmjs.org
 if ($LASTEXITCODE -ne 0) {
-    Write-Host "Publish failed (exit $LASTEXITCODE)" -ForegroundColor Red
+    Write-Host "❌ Publish failed (exit $LASTEXITCODE)" -ForegroundColor Red
     exit $LASTEXITCODE
 }
 

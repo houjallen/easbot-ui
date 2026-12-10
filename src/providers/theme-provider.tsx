@@ -171,22 +171,15 @@ export function ThemeProvider({
   onThemeChange,
 }: ThemeProviderProps) {
   // 受控 / 非受控
-  const [uncontrolledTheme, setUncontrolledTheme] = React.useState<Theme>(defaultTheme);
+  //
+  // 📌 **初值直接从 localStorage 读取**（lazy initializer）—— 不能在挂载 effect 里
+  //    setState 恢复：那样首帧 theme 仍是 defaultTheme，下方 DOM 同步 effect
+  //    会先用默认值 applyTheme 覆盖刚读到的偏好；StrictMode 下 effect 双调用
+  //    还会让第二次恢复读到被污染的值，最终彻底丢失用户选择。
+  const [uncontrolledTheme, setUncontrolledTheme] = React.useState<Theme>(() => readStoredTheme() ?? defaultTheme);
   const theme = controlledTheme ?? uncontrolledTheme;
 
-  // 挂载时应用已存主题
-  // biome-ignore lint/correctness/useExhaustiveDependencies: 仅在挂载时读取一次已存主题，后续主题变更由下方 effect 负责
-  React.useEffect(() => {
-    const stored = readStoredTheme();
-    if (stored && controlledTheme === undefined) {
-      setUncontrolledTheme(stored);
-      applyTheme(stored, attribute, enableSystem);
-      return;
-    }
-    applyTheme(theme, attribute, enableSystem);
-  }, []);
-
-  // 主题变化时同步 DOM
+  // 主题变化时同步 DOM 与存储（挂载时同样执行，故无需单独的挂载 effect）
   React.useEffect(() => {
     applyTheme(theme, attribute, enableSystem);
   }, [theme, attribute, enableSystem]);

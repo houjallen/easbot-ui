@@ -15,7 +15,7 @@
  */
 
 import { act, render, waitFor } from '@testing-library/react';
-import { useRef } from 'react';
+import { StrictMode, useRef } from 'react';
 import type { MutableRefObject } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -195,6 +195,54 @@ describe('表格远端数据 Hook', () => {
 
       const [params] = fetcher.mock.calls[0] ?? [];
       expect(params?.pageNo).toBe(1);
+    });
+
+    /**
+     * 回归：StrictMode 下首次自动加载不得卡在 loading。
+     *
+     * 背景：useTableRemoteData 的卸载副作用曾直接 destroy 数据源（中止在途请求），
+     * StrictMode 的「挂载 → 卸载 → 重新挂载」会让 triggerOnInit 发出的首个请求被自己中止，
+     * 而重新挂载时 isInitializedRef 已置位，不再补发请求 —— 页面表现为「一直在加载中」，
+     * 必须手动点一次刷新/搜索才出数据。
+     *
+     * fetcher 刻意尊重 signal.aborted，模拟真实 fetch 的中止行为。
+     */
+    it('应该在 StrictMode 的双挂载下完成首次加载且不卡在 loading', async () => {
+      const list = [{ id: 1, name: '甲' }];
+      const fetcher = vi.fn<TableFetcher>((_params, context) => {
+        return new Promise<TableFetchResult>((resolve, reject) => {
+          // 延迟到微任务，确保 StrictMode 的 cleanup/remount 同步阶段已结束
+          void Promise.resolve().then(() => {
+            if (context?.signal?.aborted) {
+              reject(new DOMException('Aborted', 'AbortError'));
+              return;
+            }
+            resolve({ list, total: 1 });
+          });
+        });
+      });
+      const latest: { remote?: UseTableRemoteDataReturn } = {};
+      const controlRef: MutableRefObject<{ changePage: (pageNo: number) => void } | null> = { current: null };
+
+      render(
+        <StrictMode>
+          <TableProvider data={[]} columns={[]}>
+            <RemoteDataProbe
+              options={{ fetcher }}
+              controlRef={controlRef}
+              onReady={(remote) => {
+                latest.remote = remote;
+              }}
+            />
+          </TableProvider>
+        </StrictMode>,
+      );
+
+      await waitFor(() => {
+        expect(latest.remote?.data).toEqual(list);
+      });
+      expect(latest.remote?.loading).toBe(false);
+      expect(fetcher).toHaveBeenCalled();
     });
   });
 

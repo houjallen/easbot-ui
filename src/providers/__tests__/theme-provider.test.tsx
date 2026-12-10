@@ -18,6 +18,7 @@
  */
 
 import { act, render, screen } from '@testing-library/react';
+import { StrictMode } from 'react';
 import { afterEach, vi } from 'vitest';
 
 import { THEME_STORAGE_KEY, ThemeProvider } from '../theme-provider';
@@ -372,6 +373,23 @@ describe('ThemeProvider 组件', () => {
 
       expect(screen.getByTestId('theme')).toHaveTextContent('dark');
       expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+    });
+
+    it('应该在 StrictMode 下恢复存储主题且不被默认值覆盖', () => {
+      // 回归：挂载 effect + DOM 同步 effect 曾互相覆盖，StrictMode 双调用后偏好彻底丢失
+      window.localStorage.setItem(THEME_STORAGE_KEY, 'dark');
+
+      render(
+        <StrictMode>
+          <ThemeProvider defaultTheme="system">
+            <ThemeProbe />
+          </ThemeProvider>
+        </StrictMode>,
+      );
+
+      expect(screen.getByTestId('theme')).toHaveTextContent('dark');
+      expect(document.documentElement).toHaveAttribute('data-theme', 'dark');
+      expect(window.localStorage.getItem(THEME_STORAGE_KEY)).toBe('dark');
     });
 
     it('应该忽略 localStorage 中的非法主题值', () => {

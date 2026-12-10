@@ -197,6 +197,8 @@ useTablePlugin(tableContext, { plugins, context, config })
 | `table-cell-copy`     | `CellCopyPlugin`        |
 | `table-cell-edit`     | `CellEditPlugin`        |
 
+> 上表是**插件实际发射**的 18 个 key。`src/models/table.ts` 的事件 Schema 还定义了 `table-sort` / `table-search` / `table-filter` / `table-reset` / `table-custom` / `table-row-custom` / `table-column-custom` / `table-cell-custom`，它们由表格交互或消费方 `emitAction` 发出，不由内置插件发射；完整 key 总表见 [数据交互协议与场景配方 §7.2](./table-data-interaction.md#72-内置事件-key-全表)。
+
 消费方监听事件并完成业务动作（详见 [Hook 与数据契约篇](./table-hooks.md#action-事件系统)）：
 
 ```tsx
