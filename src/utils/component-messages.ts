@@ -40,6 +40,7 @@ export type ComponentMessageDomain =
   | 'edit'
   | 'file'
   | 'icon'
+  | 'json'
   | 'locale'
   | 'pagination'
   | 'select'
@@ -1466,6 +1467,24 @@ export const iconMessages = {
   },
 } satisfies UiMessages;
 
+/** JSON 数据预览文案（json） */
+export const jsonMessages = {
+  'zh-CN': {
+    expandAriaLabel: '展开节点',
+    collapseAriaLabel: '收起节点',
+    expandStringAriaLabel: '展开完整字符串',
+    collapseStringAriaLabel: '收起字符串',
+    itemCount: '{count} 项',
+  },
+  'en-US': {
+    expandAriaLabel: 'Expand node',
+    collapseAriaLabel: 'Collapse node',
+    expandStringAriaLabel: 'Expand full string',
+    collapseStringAriaLabel: 'Collapse string',
+    itemCount: '{count} items',
+  },
+} satisfies UiMessages;
+
 /** 命令面板文案（command） */
 export const commandMessages = {
   'zh-CN': {
@@ -1595,6 +1614,7 @@ export const componentMessages = {
   edit: editMessages,
   file: fileMessages,
   icon: iconMessages,
+  json: jsonMessages,
   locale: localeMessages,
   pagination: paginationMessages,
   select: selectMessages,

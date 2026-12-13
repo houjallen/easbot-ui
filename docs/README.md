@@ -60,7 +60,7 @@
 | [`Toast`](./components/overlay/toast.md)                    | 5 种 variant / 关闭 / 操作按钮  | 通知容器   |
 | [`useToast`](./components/overlay/use-toast.md)             | 触发 / 更新 / 关闭 / 位置       | 通知调用   |
 
-### 数据展示（12）
+### 数据展示（13）
 
 | 组件                                                | 用途                               | 文档       |
 | --------------------------------------------------- | ---------------------------------- | ---------- |
@@ -76,6 +76,7 @@
 | [`Separator`](./components/display/separator.md)    | 水平 / 垂直 / 装饰性               | 分隔线     |
 | [`Typography`](./components/display/typography.md)  | 标题 / 正文 / 链接 / 表格 / 代码块 | 排版       |
 | [`Tag`](./components/display/tag.md)                | 7 种 variant / 3 种 size / 可关闭  | 标签       |
+| [`Json`](./components/display/json.md)              | 语法高亮 / 展开折叠 / 字符串截断   | JSON 预览  |
 
 ### 数据录入（13）
 

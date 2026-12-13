@@ -29,6 +29,7 @@ export * from './hover-card';
 export * from './icon';
 export * from './input';
 export * from './input-otp';
+export * from './json';
 export * from './label';
 export * from './menubar';
 export * from './navigation-menu';
