@@ -1,5 +1,13 @@
 # EASBot UI 更新日志
 
+## 0.4.5
+
+_2026-12-13_
+
+### 🔧 构建/工具
+
+- chore(ui): 新增 Json 组件，提供 JSON 语法高亮、展开折叠、字符串截断功能 ([a5932a4](https://github.com/houjallen/easbot-ui/commit/a5932a4))
+
 ## 0.4.3
 
 _2026-11-30_
